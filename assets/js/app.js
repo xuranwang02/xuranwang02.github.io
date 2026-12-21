@@ -1,6 +1,6 @@
 /**
- * Minimalist Academic Homepage Runtime
- * Zero dependencies · Works via file:// or GitHub Pages
+ * Xuran Wang — Academic Homepage Runtime (60-30-10 + Local GSAP Edition)
+ * Zero external CDN dependencies · Works via file:// or GitHub Pages
  */
 (function () {
   "use strict";
@@ -8,35 +8,50 @@
   const data = window.SITE_DATA;
   if (!data) return;
 
-  // Inline monochrome academic SVG icons (offline-safe, zero CDN dependency)
+  // Inline crisp SVG icons (offline-safe, zero CDN dependency)
   const ICONS = {
     location:
-      '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
     github:
-      '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.7 5.39-5.27 5.67.41.36.79 1.07.79 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>',
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.7 5.39-5.27 5.67.41.36.79 1.07.79 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>',
     scholar:
-      '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 13.72L5.5 13.2v4.3c0 2.02 2.91 3.5 6.5 3.5s6.5-1.48 6.5-3.5v-4.3L12 16.72z"/></svg>',
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 13.72L5.5 13.2v4.3c0 2.02 2.91 3.5 6.5 3.5s6.5-1.48 6.5-3.5v-4.3L12 16.72z"/></svg>',
     cv:
-      '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
     orcid:
-      '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8.4 17H6.9V9.6h1.5V17zm-.75-8.5a.95.95 0 1 1 0-1.9.95.95 0 0 1 0 1.9zM17.2 13.3c0 2.4-1.7 3.7-4.1 3.7h-2.9V9.6h2.9c2.5 0 4.1 1.4 4.1 3.7zm-1.6 0c0-1.5-.9-2.4-2.5-2.4h-1.4v4.8h1.4c1.6 0 2.5-.9 2.5-2.4z"/></svg>',
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8.4 17H6.9V9.6h1.5V17zm-.75-8.5a.95.95 0 1 1 0-1.9.95.95 0 0 1 0 1.9zM17.2 13.3c0 2.4-1.7 3.7-4.1 3.7h-2.9V9.6h2.9c2.5 0 4.1 1.4 4.1 3.7zm-1.6 0c0-1.5-.9-2.4-2.5-2.4h-1.4v4.8h1.4c1.6 0 2.5-.9 2.5-2.4z"/></svg>',
     email:
-      '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>',
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>',
     x:
-      '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+      '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
     linkedin:
-      '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
     dblp:
-      '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
   };
 
   const state = {
-    lang: "en",
     activeAckId: null,
     emailVisible: false,
     messageOpen: false,
-    activeNavId: "about-me"
+    activeNavId: "about-me",
+    lightboxIndex: -1
   };
+
+  let gsapMM = null;
+
+  function prefersReducedMotion() {
+    return (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  function refreshScrollTriggers() {
+    if (window.ScrollTrigger) {
+      window.requestAnimationFrame(() => window.ScrollTrigger.refresh());
+    }
+  }
 
   function t(val) {
     if (val == null) return "";
@@ -88,34 +103,71 @@
   }
 
   /* ------------------------------------------------------------------------
-     1. Masthead & Language Switcher
+     Dynamic Academic Highlights (100% Derived from SITE_DATA, Zero Hardcoding)
+     ------------------------------------------------------------------------ */
+  function computeAcademicMetrics() {
+    const pubs = (data.publications && data.publications.items) || [];
+    const ccfACount = pubs.filter((p) =>
+      listOf(p.notes).some((n) => /CCF-A/i.test(String(n)))
+    ).length;
+    const awardCount = pubs.filter((p) =>
+      listOf(p.notes).some((n) => /paper-award|Award|Finalist/i.test(String(n)))
+    ).length;
+    const honorsCount = listOf(data.honorsSkills && data.honorsSkills.honors).length;
+    const focusCount = listOf(data.about && data.about.interests).length;
+
+    return [
+      {
+        value: pubs.length,
+        label: "Publications",
+        sub: "SC · ICDE · ICCD",
+        amber: false
+      },
+      {
+        value: ccfACount,
+        label: "CCF-A Papers",
+        sub: "SC 2026 & ICDE 2025",
+        amber: false
+      },
+      {
+        value: honorsCount,
+        label: "Honors & Awards",
+        sub: awardCount ? "Incl. SC'26 Finalist" : "National & Competition",
+        amber: true
+      },
+      {
+        value: focusCount,
+        label: "Research Pillars",
+        sub: "HPC · AI · ANNS · Embodied",
+        amber: false
+      }
+    ];
+  }
+
+  /* ------------------------------------------------------------------------
+     1. Masthead Navigation
      ------------------------------------------------------------------------ */
   function renderMasthead() {
-    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+    document.documentElement.lang = "en";
     document.title = t(data.meta.title);
 
-    const brandEl = document.getElementById("site-brand");
-    if (brandEl) brandEl.textContent = t(data.meta.brand);
+    const brandText = document.querySelector("#site-brand .brand-text");
+    if (brandText) brandText.textContent = t(data.profile.name) || t(data.meta.brand);
 
     const navList = document.getElementById("nav-list");
     if (navList) {
       navList.innerHTML = data.nav
-        .filter((item) => isSectionEnabled(item.id))
+        .filter((item) => isSectionEnabled(item.id) && item.id !== "contact")
         .map((item) => {
           const activeClass = state.activeNavId === item.id ? " is-active" : "";
           return `<li><a class="nav-link${activeClass}" href="#${escapeHtml(item.id)}" data-section="${escapeHtml(item.id)}">${escapeHtml(t(item.label))}</a></li>`;
         })
         .join("");
     }
-
-    document.querySelectorAll(".lang-btn").forEach((btn) => {
-      const isActive = btn.dataset.lang === state.lang;
-      btn.setAttribute("aria-pressed", String(isActive));
-    });
   }
 
   /* ------------------------------------------------------------------------
-     2. Sticky Left Profile Sidebar
+     2. Sticky Left Profile Sidebar Card
      ------------------------------------------------------------------------ */
   function renderSidebar() {
     const sidebar = document.getElementById("profile-sidebar");
@@ -145,8 +197,13 @@
       .join("");
 
     sidebar.innerHTML = `
-      <div class="author__avatar-wrap">
-        <img class="author__avatar" src="${escapeHtml(data.profile.avatar)}" alt="${escapeHtml(t(data.profile.avatarAlt))}" />
+      <div class="author__avatar-stage">
+        <div class="author__avatar-wrap" id="avatar-wrap">
+          <div class="author__avatar-inner">
+            <img class="author__avatar" src="${escapeHtml(data.profile.avatar)}" alt="${escapeHtml(t(data.profile.avatarAlt))}" />
+          </div>
+          <span class="author__status-dot" title="Active Researcher at ISRC, ISCAS" aria-hidden="true"></span>
+        </div>
       </div>
       <div class="author__identity">
         <h2 class="author__name">${escapeHtml(t(data.profile.name))}</h2>
@@ -157,7 +214,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. About Me
+     3. About Me + Dynamic Academic Highlights
      ------------------------------------------------------------------------ */
   function renderAbout() {
     const el = document.getElementById("about-me");
@@ -167,19 +224,35 @@
       .map((p) => `<p>${p}</p>`)
       .join("");
     const interests = listOf(data.about.interests)
-      .map((item) => `<li>${item}</li>`)
+      .map((item) => `<li class="interest-item">${item}</li>`)
       .join("");
     const closing = t(data.about.closingNote)
-      ? `<p style="margin-top: 0.9rem;">${t(data.about.closingNote)}</p>`
+      ? `<p class="about-closing">${t(data.about.closingNote)}</p>`
       : "";
+
+    const metricsHtml = computeAcademicMetrics()
+      .map(
+        (m, idx) => `
+        <div class="metric-card${m.amber ? " metric-card--amber" : ""}">
+          <span class="card-accent-line" aria-hidden="true"></span>
+          <div class="metric-card__value" data-metric-idx="${idx}" data-count-end="${m.value}">${m.value}</div>
+          <div class="metric-card__label">${escapeHtml(m.label)}</div>
+          <div class="metric-card__sub">${escapeHtml(m.sub)}</div>
+        </div>`
+      )
+      .join("");
 
     el.innerHTML = `
       ${renderSectionHeading(data.about.emoji, t(data.about.heading))}
-      <div class="section-prose">
-        ${paragraphs}
-        <ul class="interest-list">${interests}</ul>
-        ${closing}
+      <div class="about-card">
+        <span class="card-accent-line" aria-hidden="true"></span>
+        <div class="section-prose">
+          ${paragraphs}
+          <ul class="interest-list">${interests}</ul>
+          ${closing}
+        </div>
       </div>
+      <div class="metrics-grid">${metricsHtml}</div>
     `;
   }
 
@@ -193,21 +266,23 @@
     const itemsHtml = (data.news.items || [])
       .map(
         (item) => `
-        <li>
-          <span class="news-date">${escapeHtml(t(item.date))}:</span>
-          <span>${t(item.html)}</span>
+        <li class="news-item">
+          <span class="news-date">${escapeHtml(t(item.date))}</span>
+          <span class="news-text">${t(item.html)}</span>
         </li>`
       )
       .join("");
 
     el.innerHTML = `
       ${renderSectionHeading(data.news.emoji, t(data.news.heading))}
-      <ul class="news-list">${itemsHtml}</ul>
+      <div class="news-card">
+        <ul class="news-list">${itemsHtml}</ul>
+      </div>
     `;
   }
 
   /* ------------------------------------------------------------------------
-     5. Selected Research (.paper-box)
+     5. Selected Research (.paper-box) + Abstract Toggle + Figure Lightbox
      ------------------------------------------------------------------------ */
   function renderPublications() {
     const el = document.getElementById("selected-research");
@@ -235,15 +310,23 @@
             : `<span>${escapeHtml(paper.title)}</span>`;
 
         const notes = listOf(paper.notes);
+        const hasAward = notes.some((n) => /paper-award|Finalist/i.test(String(n)));
         const notesHtml = notes.length
-          ? `<ul class="paper-meta-list">${notes.map((n) => `<li>${n}</li>`).join("")}</ul>`
+          ? `<ul class="paper-meta-list">${notes
+              .map((n) => {
+                const isAwardNote = /paper-award|Finalist/i.test(String(n));
+                return isAwardNote
+                  ? `<li><span class="paper-award-line">${n}</span></li>`
+                  : `<li>${n}</li>`;
+              })
+              .join("")}</ul>`
           : "";
 
         const abstractText = t(paper.abstract);
         const abstractId = `paper-abstract-${idx}`;
         const linkPills = (paper.links || []).map((lk) => {
           const ext = /^https?:\/\//i.test(lk.url) ? ' target="_blank" rel="noopener"' : "";
-          return `<a class="paper-link-pill" href="${escapeHtml(lk.url)}"${ext}>${escapeHtml(lk.label)}</a>`;
+          return `<a class="paper-link-pill" href="${escapeHtml(lk.url)}"${ext}>${escapeHtml(lk.label)} ↗</a>`;
         });
         if (abstractText) {
           linkPills.push(
@@ -260,10 +343,14 @@
           : "";
 
         return `
-          <article class="paper-box">
+          <article class="paper-box${hasAward ? " paper-box--featured" : ""}">
+            <span class="card-accent-line" aria-hidden="true"></span>
             <div class="paper-box__image">
               <div class="paper-badge">${escapeHtml(paper.badge)}</div>
-              <img class="paper-box__img" src="${escapeHtml(paper.image)}" alt="${escapeHtml(t(paper.imageAlt))}" loading="lazy" />
+              <button type="button" class="paper-box__figure-btn" data-paper-idx="${idx}" aria-label="Zoom architecture figure for ${escapeHtml(paper.title)}">
+                <img class="paper-box__img" src="${escapeHtml(paper.image)}" alt="${escapeHtml(t(paper.imageAlt))}" loading="lazy" />
+                <span class="paper-figure-hint" aria-hidden="true">Zoom</span>
+              </button>
             </div>
             <div class="paper-box__text">
               <h2 class="paper-title">${titleHtml}</h2>
@@ -282,6 +369,7 @@
       <div class="paper-list">${cardsHtml}</div>
     `;
 
+    // Bind Abstract Accordion with GSAP reveal + ScrollTrigger refresh
     el.querySelectorAll(".paper-abstract-toggle").forEach((btn) => {
       btn.addEventListener("click", () => {
         const panelId = btn.getAttribute("aria-controls");
@@ -290,12 +378,114 @@
         const nextOpen = btn.getAttribute("aria-expanded") !== "true";
         btn.setAttribute("aria-expanded", String(nextOpen));
         panel.hidden = !nextOpen;
+
+        if (nextOpen && window.gsap && !prefersReducedMotion()) {
+          window.gsap.fromTo(
+            panel,
+            { y: -8, autoAlpha: 0 },
+            {
+              y: 0,
+              autoAlpha: 1,
+              duration: 0.3,
+              ease: "power2.out",
+              clearProps: "transform,opacity,visibility"
+            }
+          );
+        }
+        refreshScrollTriggers();
+      });
+    });
+
+    // Bind Paper Figure Lightbox
+    el.querySelectorAll(".paper-box__figure-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lightboxIndex = Number(btn.dataset.paperIdx);
+        renderLightbox();
       });
     });
   }
 
   /* ------------------------------------------------------------------------
-     6. Selected Projects
+     5b. High-Res Paper Figure Lightbox
+     ------------------------------------------------------------------------ */
+  function renderLightbox() {
+    const box = document.getElementById("lightbox");
+    if (!box) return;
+
+    const papers = (data.publications && data.publications.items) || [];
+    if (state.lightboxIndex < 0 || state.lightboxIndex >= papers.length) {
+      box.hidden = true;
+      box.innerHTML = "";
+      document.body.style.overflow = "";
+      return;
+    }
+
+    const paper = papers[state.lightboxIndex];
+    box.hidden = false;
+    document.body.style.overflow = "hidden";
+    box.innerHTML = `
+      <button type="button" class="lightbox__close" id="lb-close" aria-label="Close preview">&times;</button>
+      <button type="button" class="lightbox__nav lightbox__nav--prev" id="lb-prev" aria-label="Previous figure">&#8249;</button>
+      <div class="lightbox__dialog">
+        <img class="lightbox__img" src="${escapeHtml(paper.image)}" alt="${escapeHtml(t(paper.imageAlt))}" />
+        <div class="lightbox__bar">
+          <span><span class="lightbox__badge">${escapeHtml(paper.badge)}</span>${escapeHtml(paper.title)}</span>
+          <span class="lightbox__counter">${state.lightboxIndex + 1} / ${papers.length}</span>
+        </div>
+      </div>
+      <button type="button" class="lightbox__nav lightbox__nav--next" id="lb-next" aria-label="Next figure">&#8250;</button>
+    `;
+
+    document.getElementById("lb-close").addEventListener("click", () => {
+      state.lightboxIndex = -1;
+      renderLightbox();
+    });
+    document.getElementById("lb-prev").addEventListener("click", () => {
+      state.lightboxIndex = (state.lightboxIndex - 1 + papers.length) % papers.length;
+      renderLightbox();
+    });
+    document.getElementById("lb-next").addEventListener("click", () => {
+      state.lightboxIndex = (state.lightboxIndex + 1) % papers.length;
+      renderLightbox();
+    });
+    box.onclick = (event) => {
+      if (event.target === box) {
+        state.lightboxIndex = -1;
+        renderLightbox();
+      }
+    };
+
+    if (window.gsap && !prefersReducedMotion()) {
+      window.gsap.from(".lightbox__dialog", {
+        scale: 0.94,
+        autoAlpha: 0,
+        duration: 0.28,
+        ease: "power2.out",
+        clearProps: "transform,opacity,visibility"
+      });
+    }
+  }
+
+  function bindLightboxKeyboard() {
+    document.addEventListener("keydown", (event) => {
+      if (state.lightboxIndex < 0) return;
+      const papers = (data.publications && data.publications.items) || [];
+      if (!papers.length) return;
+      if (event.key === "Escape") {
+        state.lightboxIndex = -1;
+        renderLightbox();
+      } else if (event.key === "ArrowLeft") {
+        state.lightboxIndex = (state.lightboxIndex - 1 + papers.length) % papers.length;
+        renderLightbox();
+      } else if (event.key === "ArrowRight") {
+        state.lightboxIndex = (state.lightboxIndex + 1) % papers.length;
+        renderLightbox();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Selected Projects (Hidden when empty)
      ------------------------------------------------------------------------ */
   function renderProjects() {
     const el = document.getElementById("projects");
@@ -311,27 +501,19 @@
     const rowsHtml = data.projects.items
       .map((proj) => {
         const badgeHtml = proj.badge
-          ? `<span class="project-badge">${escapeHtml(t(proj.badge))}</span>`
+          ? `<span class="paper-badge" style="position:static;box-shadow:none;">${escapeHtml(t(proj.badge))}</span>`
           : "";
-        const tagsHtml =
-          proj.tags && proj.tags.length
-            ? `<div class="project-tags">${proj.tags
-                .map((tag) => `<span class="project-tag">${escapeHtml(tag)}</span>`)
-                .join("")}</div>`
-            : "";
-
         return `
-          <article class="project-item">
-            <div class="project-header">
-              <div class="project-title-group">
-                <h2 class="project-title">${escapeHtml(t(proj.title))}</h2>
-                ${badgeHtml}
+          <article class="paper-box">
+            <span class="card-accent-line" aria-hidden="true"></span>
+            <div class="paper-box__text">
+              <div class="timeline-header">
+                <h2 class="paper-title">${escapeHtml(t(proj.title))} ${badgeHtml}</h2>
+                <time class="timeline-time">${escapeHtml(t(proj.period))}</time>
               </div>
-              <time class="project-meta">${escapeHtml(t(proj.period))}</time>
+              <p class="timeline-role">${escapeHtml(t(proj.role))}</p>
+              <p style="margin:0.45rem 0 0;">${t(proj.summary)}</p>
             </div>
-            <p class="project-role">${escapeHtml(t(proj.role))}</p>
-            <p class="project-summary">${t(proj.summary)}</p>
-            ${tagsHtml}
           </article>
         `;
       })
@@ -339,12 +521,12 @@
 
     el.innerHTML = `
       ${renderSectionHeading(data.projects.emoji, t(data.projects.heading))}
-      <div class="project-list">${rowsHtml}</div>
+      <div class="paper-list">${rowsHtml}</div>
     `;
   }
 
   /* ------------------------------------------------------------------------
-     7. Experience & Education 3-Column Logo Timeline
+     7. Experience & Education Timeline Cards
      ------------------------------------------------------------------------ */
   function renderExperience() {
     const el = document.getElementById("experience");
@@ -356,6 +538,7 @@
           .map((item) => {
             const logoModifier = item.logoClass ? ` timeline-logo--${escapeHtml(item.logoClass)}` : "";
             const dotModifier = item.active ? " timeline-dot--active" : "";
+            const rowModifier = item.active ? " timeline-item--active" : "";
             const labPart =
               item.lab && item.lab.name
                 ? ` · <a href="${escapeHtml(item.lab.url || "#")}"${
@@ -364,7 +547,8 @@
                 : "";
 
             return `
-              <li class="timeline-item">
+              <li class="timeline-item${rowModifier}">
+                <span class="card-accent-line" aria-hidden="true"></span>
                 <div class="timeline-logo-cell">
                   <img class="timeline-logo${logoModifier}" src="${escapeHtml(item.logo)}" alt="${escapeHtml(t(item.org))} logo" loading="lazy" />
                 </div>
@@ -399,7 +583,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. Honors & Technical Skills
+     8. Honors & Awards
      ------------------------------------------------------------------------ */
   function renderHonorsSkills() {
     const el = document.getElementById("honors-skills");
@@ -415,41 +599,20 @@
     const hs = data.honorsSkills;
     const honorsItems = listOf(hs.honors);
     const honorsList = honorsItems.map((item) => `<li>${item}</li>`).join("");
-    const skillsItems = listOf(hs.skills);
-    const skillsList = skillsItems
-      .map(
-        (s) => `
-        <li class="skills-item">
-          <strong>${s.label}:</strong> ${s.detail}
-        </li>`
-      )
-      .join("");
-
-    const honorsHeadingHtml = hs.honorsTitle
-      ? `<h2 class="subsection-title">${escapeHtml(t(hs.honorsTitle))}</h2>`
-      : "";
-    const skillsBlockHtml = skillsItems.length
-      ? `
-      <div class="skills-block">
-        ${hs.skillsTitle ? `<h2 class="subsection-title">${escapeHtml(t(hs.skillsTitle))}</h2>` : ""}
-        <ul class="skills-list">${skillsList}</ul>
-      </div>`
-      : "";
 
     el.innerHTML = `
       ${renderSectionHeading(hs.emoji, t(hs.heading))}
-      <div class="honors-block">
-        ${honorsHeadingHtml}
+      <div class="honors-card">
+        <span class="card-accent-line" aria-hidden="true"></span>
         <ul class="honors-list">${honorsList}</ul>
       </div>
-      ${skillsBlockHtml}
     `;
   }
 
   /* ------------------------------------------------------------------------
      9. Acknowledgements Interactive ARIA Tablist / Tabpanel
      ------------------------------------------------------------------------ */
-  function renderAcknowledgements() {
+  function renderAcknowledgements(animatePanel = false) {
     const el = document.getElementById("acknowledgements");
     if (!el) return;
 
@@ -470,7 +633,6 @@
     const tabsHtml = people
       .map((person) => {
         const selected = person.id === activePerson.id;
-        const displayName = state.lang === "zh" && person.nameZh ? person.nameZh : person.name;
         return `
           <button
             type="button"
@@ -481,47 +643,62 @@
             aria-controls="ack-panel"
             tabindex="${selected ? "0" : "-1"}"
             data-ack-id="${escapeHtml(person.id)}"
-          >${escapeHtml(displayName)}</button>
+          >${escapeHtml(person.name)}</button>
         `;
       })
       .join("");
 
-    const activeDisplayName =
-      state.lang === "zh" && activePerson.nameZh ? activePerson.nameZh : activePerson.name;
     const nameMarkup =
       activePerson.url && activePerson.url !== "#"
-        ? `<a href="${escapeHtml(activePerson.url)}" target="_blank" rel="noopener">${escapeHtml(activeDisplayName)}</a>`
-        : escapeHtml(activeDisplayName);
+        ? `<a href="${escapeHtml(activePerson.url)}" target="_blank" rel="noopener">${escapeHtml(activePerson.name)} ↗</a>`
+        : escapeHtml(activePerson.name);
 
     el.innerHTML = `
       ${renderSectionHeading(data.acknowledgements.emoji, t(data.acknowledgements.heading))}
-      <p class="ack-intro">${escapeHtml(t(data.acknowledgements.intro))}</p>
-      <div class="acknowledgement-index">
-        <div class="ack-sidebar">
-          <div class="ack-tablist" role="tablist" aria-label="${escapeHtml(t(data.acknowledgements.heading))}">
-            ${tabsHtml}
+      <div class="ack-card">
+        <p class="ack-intro">${escapeHtml(t(data.acknowledgements.intro))}</p>
+        <div class="acknowledgement-index">
+          <div class="ack-sidebar">
+            <div class="ack-tablist" role="tablist" aria-label="${escapeHtml(t(data.acknowledgements.heading))}">
+              ${tabsHtml}
+            </div>
+            <p class="ack-note">${escapeHtml(t(data.acknowledgements.note))}</p>
           </div>
-          <p class="ack-note">${escapeHtml(t(data.acknowledgements.note))}</p>
-        </div>
-        <div
-          class="ack-panel"
-          id="ack-panel"
-          role="tabpanel"
-          aria-labelledby="ack-tab-${escapeHtml(activePerson.id)}"
-          tabindex="0"
-        >
-          <h2 class="ack-panel__name">${nameMarkup}</h2>
-          <p class="ack-panel__affiliation">${escapeHtml(t(activePerson.affiliation))}</p>
-          <p class="ack-panel__text">${escapeHtml(t(activePerson.text))}</p>
+          <div
+            class="ack-panel"
+            id="ack-panel"
+            role="tabpanel"
+            aria-labelledby="ack-tab-${escapeHtml(activePerson.id)}"
+            tabindex="0"
+          >
+            <h2 class="ack-panel__name">${nameMarkup}</h2>
+            <p class="ack-panel__affiliation">${escapeHtml(t(activePerson.affiliation))}</p>
+            <p class="ack-panel__text">${escapeHtml(t(activePerson.text))}</p>
+          </div>
         </div>
       </div>
     `;
 
+    if (animatePanel && window.gsap && !prefersReducedMotion()) {
+      window.gsap.fromTo(
+        "#ack-panel",
+        { y: 10, autoAlpha: 0 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.28,
+          ease: "power2.out",
+          clearProps: "transform,opacity,visibility"
+        }
+      );
+    }
+
     const tabButtons = Array.from(el.querySelectorAll(".ack-tab"));
     tabButtons.forEach((btn, idx) => {
       btn.addEventListener("click", () => {
+        if (state.activeAckId === btn.dataset.ackId) return;
         state.activeAckId = btn.dataset.ackId;
-        renderAcknowledgements();
+        renderAcknowledgements(true);
       });
 
       btn.addEventListener("keydown", (event) => {
@@ -539,7 +716,7 @@
           event.preventDefault();
           const targetId = tabButtons[nextIdx].dataset.ackId;
           state.activeAckId = targetId;
-          renderAcknowledgements();
+          renderAcknowledgements(true);
           const newFocus = document.getElementById(`ack-tab-${targetId}`);
           if (newFocus) newFocus.focus();
         }
@@ -550,7 +727,7 @@
   /* ------------------------------------------------------------------------
      10. Contact Section (Anti-scraper Email Reveal + Copy + Formspree Form)
      ------------------------------------------------------------------------ */
-  function renderContact() {
+  function renderContact(animateBoxId = null) {
     const el = document.getElementById("contact");
     if (!el) return;
 
@@ -559,60 +736,81 @@
 
     el.innerHTML = `
       ${renderSectionHeading(data.contact.emoji, t(data.contact.heading))}
-      <p class="contact-intro">${escapeHtml(t(data.contact.intro))}</p>
-      <div class="contact-actions">
-        <button
-          type="button"
-          class="btn-outline"
-          id="toggle-email-btn"
-          aria-expanded="${state.emailVisible}"
-          aria-controls="email-reveal-box"
-        >${escapeHtml(state.emailVisible ? t(ui.hideEmail) : t(ui.showEmail))}</button>
-        <button
-          type="button"
-          class="btn-outline"
-          id="toggle-message-btn"
-          aria-expanded="${state.messageOpen}"
-          aria-controls="message-form-panel"
-        >${escapeHtml(state.messageOpen ? t(ui.closeMessage) : t(ui.leaveMessage))}</button>
-      </div>
+      <div class="contact-card">
+        <span class="card-accent-line" aria-hidden="true"></span>
+        <p class="contact-intro">${escapeHtml(t(data.contact.intro))}</p>
+        <div class="contact-actions">
+          <button
+            type="button"
+            class="btn-primary"
+            id="toggle-email-btn"
+            aria-expanded="${state.emailVisible}"
+            aria-controls="email-reveal-box"
+          >${escapeHtml(state.emailVisible ? t(ui.hideEmail) : t(ui.showEmail))}</button>
+          <button
+            type="button"
+            class="btn-outline"
+            id="toggle-message-btn"
+            aria-expanded="${state.messageOpen}"
+            aria-controls="message-form-panel"
+          >${escapeHtml(state.messageOpen ? t(ui.closeMessage) : t(ui.leaveMessage))}</button>
+        </div>
 
-      <div id="email-reveal-box" class="email-reveal" ${state.emailVisible ? "" : "hidden"}>
-        <a class="email-reveal__address" id="revealed-email-link" href="${state.emailVisible ? `mailto:${escapeHtml(emailAddress)}` : "#"}">
-          ${state.emailVisible ? escapeHtml(emailAddress) : ""}
-        </a>
-        <button type="button" class="btn-outline btn-outline--small" id="copy-email-btn">
-          ${escapeHtml(t(ui.copy))}
-        </button>
-        <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
-      </div>
+        <div id="email-reveal-box" class="email-reveal" ${state.emailVisible ? "" : "hidden"}>
+          <a class="email-reveal__address" id="revealed-email-link" href="${state.emailVisible ? `mailto:${escapeHtml(emailAddress)}` : "#"}">
+            ${state.emailVisible ? escapeHtml(emailAddress) : ""}
+          </a>
+          <button type="button" class="btn-outline btn-outline--small" id="copy-email-btn">
+            ${escapeHtml(t(ui.copy))}
+          </button>
+          <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+        </div>
 
-      <div id="message-form-panel" class="message-panel" ${state.messageOpen ? "" : "hidden"}>
-        <form id="contact-message-form" novalidate>
-          <div class="form-field">
-            <label class="form-label" for="msg-name">${escapeHtml(t(ui.nameLabel))}</label>
-            <input class="form-input" id="msg-name" name="name" type="text" value="${escapeHtml(t(ui.nameDefault))}" />
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="msg-email">${escapeHtml(t(ui.emailLabel))}</label>
-            <input class="form-input" id="msg-email" name="email" type="email" placeholder="${escapeHtml(t(ui.emailPlaceholder))}" />
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="msg-body">${escapeHtml(t(ui.messageLabel))}</label>
-            <textarea class="form-textarea" id="msg-body" name="message" required placeholder="${escapeHtml(t(ui.messagePlaceholder))}"></textarea>
-          </div>
-          <div class="form-footer">
-            <button type="submit" class="btn-outline" id="msg-submit-btn">${escapeHtml(t(ui.sendButton))}</button>
-            <p class="form-status" id="msg-status" aria-live="polite"></p>
-          </div>
-        </form>
+        <div id="message-form-panel" class="message-panel" ${state.messageOpen ? "" : "hidden"}>
+          <form id="contact-message-form" novalidate>
+            <div class="form-field">
+              <label class="form-label" for="msg-name">${escapeHtml(t(ui.nameLabel))}</label>
+              <input class="form-input" id="msg-name" name="name" type="text" value="${escapeHtml(t(ui.nameDefault))}" />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="msg-email">${escapeHtml(t(ui.emailLabel))}</label>
+              <input class="form-input" id="msg-email" name="email" type="email" placeholder="${escapeHtml(t(ui.emailPlaceholder))}" />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="msg-body">${escapeHtml(t(ui.messageLabel))}</label>
+              <textarea class="form-textarea" id="msg-body" name="message" required placeholder="${escapeHtml(t(ui.messagePlaceholder))}"></textarea>
+            </div>
+            <div class="form-footer">
+              <button type="submit" class="btn-primary" id="msg-submit-btn">${escapeHtml(t(ui.sendButton))}</button>
+              <p class="form-status" id="msg-status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
       </div>
     `;
+
+    if (animateBoxId && window.gsap && !prefersReducedMotion()) {
+      const target = document.getElementById(animateBoxId);
+      if (target && !target.hidden) {
+        window.gsap.fromTo(
+          target,
+          { y: -8, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.28,
+            ease: "power2.out",
+            clearProps: "transform,opacity,visibility"
+          }
+        );
+      }
+    }
 
     const toggleEmailBtn = document.getElementById("toggle-email-btn");
     toggleEmailBtn.addEventListener("click", () => {
       state.emailVisible = !state.emailVisible;
-      renderContact();
+      renderContact(state.emailVisible ? "email-reveal-box" : null);
+      refreshScrollTriggers();
     });
 
     const copyBtn = document.getElementById("copy-email-btn");
@@ -630,7 +828,8 @@
     const toggleMsgBtn = document.getElementById("toggle-message-btn");
     toggleMsgBtn.addEventListener("click", () => {
       state.messageOpen = !state.messageOpen;
-      renderContact();
+      renderContact(state.messageOpen ? "message-form-panel" : null);
+      refreshScrollTriggers();
       if (state.messageOpen) {
         const bodyInput = document.getElementById("msg-body");
         if (bodyInput) bodyInput.focus();
@@ -687,6 +886,21 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+     11. Minimal Academic Footer
+     ------------------------------------------------------------------------ */
+  function renderFooter() {
+    const el = document.getElementById("site-footer");
+    if (!el) return;
+    const year = new Date().getFullYear();
+    el.innerHTML = `
+      <div class="footer-inner">
+        <span>&copy; ${year} ${escapeHtml(t(data.profile.name))} · ISRC, Institute of Software, Chinese Academy of Sciences</span>
+        <a class="footer-backtop" href="#top">Back to Top ↑</a>
+      </div>
+    `;
+  }
+
   function copyTextToClipboard(text) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text).then(
@@ -719,7 +933,7 @@
   function setupScrollSpy() {
     if (typeof IntersectionObserver === "undefined") return;
     const sections = data.nav
-      .filter((item) => isSectionEnabled(item.id))
+      .filter((item) => isSectionEnabled(item.id) && item.id !== "contact")
       .map((item) => document.getElementById(item.id))
       .filter(Boolean);
 
@@ -736,7 +950,7 @@
         }
       },
       {
-        rootMargin: "-18% 0px -65% 0px",
+        rootMargin: "-16% 0px -65% 0px",
         threshold: 0
       }
     );
@@ -745,7 +959,254 @@
   }
 
   /* ------------------------------------------------------------------------
-     Render All + Bind Language Switcher
+     GSAP + ScrollTrigger Motion Choreography (Inspired by Editorial Reference)
+     ------------------------------------------------------------------------ */
+  function bindCardHoverGlide(card, scaleVal = 1.015, yLift = -3) {
+    if (!window.gsap || prefersReducedMotion() || !card) return;
+    card.addEventListener("mouseenter", () => {
+      window.gsap.to(card, {
+        scale: scaleVal,
+        y: yLift,
+        duration: 0.26,
+        ease: "power2.out",
+        overwrite: "auto"
+      });
+    });
+    card.addEventListener("mouseleave", () => {
+      window.gsap.to(card, {
+        scale: 1,
+        y: 0,
+        duration: 0.28,
+        ease: "power2.out",
+        overwrite: "auto"
+      });
+    });
+  }
+
+  function setupGsapMotion() {
+    if (!window.gsap) return;
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    if (ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+    if (gsapMM) {
+      gsapMM.revert();
+      gsapMM = null;
+    }
+
+    gsapMM = gsap.matchMedia();
+    gsapMM.add("(prefers-reduced-motion: no-preference)", () => {
+      // 1. Reading progress hairline pinned to bottom of sticky header
+      if (ScrollTrigger) {
+        gsap.to("#scroll-progress", {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: document.body,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.15
+          }
+        });
+      }
+
+      // 2. Crisp initial entrance choreography (Masthead + Sidebar + About Card)
+      const introTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      introTl
+        .from(".masthead", { y: -14, autoAlpha: 0, duration: 0.45, clearProps: "transform,opacity,visibility" }, 0)
+        .from("#profile-sidebar", { x: -24, autoAlpha: 0, duration: 0.65, clearProps: "transform,opacity,visibility" }, 0.06)
+        .from("#avatar-wrap", { scale: 0.9, autoAlpha: 0, duration: 0.65, clearProps: "transform,opacity,visibility" }, 0.12)
+        .from("#about-me .section-heading", { x: -16, autoAlpha: 0, duration: 0.5, clearProps: "transform,opacity,visibility" }, 0.08)
+        .from("#about-me .about-card", { y: 20, autoAlpha: 0, duration: 0.6, clearProps: "transform,opacity,visibility" }, 0.14)
+        .from("#about-me .about-card .card-accent-line", { scaleX: 0, duration: 0.55, ease: "power2.out", clearProps: "transform" }, 0.18)
+        .from("#about-me .interest-item", { y: 14, autoAlpha: 0, duration: 0.45, stagger: 0.06, clearProps: "transform,opacity,visibility" }, 0.24);
+
+      // 2a. Subtle cursor micro-parallax on sidebar portrait (gsap.quickTo)
+      const sidebarEl = document.getElementById("profile-sidebar");
+      const avatarWrap = document.getElementById("avatar-wrap");
+      if (sidebarEl && avatarWrap) {
+        const xTo = gsap.quickTo(avatarWrap, "x", { duration: 0.45, ease: "power2.out" });
+        const yTo = gsap.quickTo(avatarWrap, "y", { duration: 0.45, ease: "power2.out" });
+        sidebarEl.addEventListener("mousemove", (event) => {
+          const rect = sidebarEl.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const relX = (event.clientX - rect.left) / rect.width - 0.5;
+          const relY = (event.clientY - rect.top) / rect.height - 0.5;
+          xTo(relX * 8);
+          yTo(relY * 8);
+        });
+        sidebarEl.addEventListener("mouseleave", () => {
+          xTo(0);
+          yTo(0);
+        });
+      }
+
+      if (!ScrollTrigger) return;
+
+      // 3. Dynamic Academic Metrics: top accent draw + slide-in + fast count-up (< 2.0s) + hover glide
+      const metricCards = gsap.utils.toArray("#about-me .metric-card");
+      metricCards.forEach((card, idx) => {
+        const line = card.querySelector(".card-accent-line");
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: "#about-me .metrics-grid",
+            start: "clamp(top 92%)",
+            toggleActions: "play none none none"
+          }
+        });
+        if (line) tl.from(line, { scaleX: 0, duration: 0.48, ease: "power2.out" }, idx * 0.07);
+        tl.from(card, { y: 22, autoAlpha: 0, duration: 0.5, ease: "power3.out" }, idx * 0.07);
+        bindCardHoverGlide(card, 1.024, -4);
+      });
+
+      const metricVals = gsap.utils.toArray("#about-me .metric-card__value[data-count-end]");
+      let metricsCounted = false;
+      if (metricVals.length) {
+        ScrollTrigger.create({
+          trigger: "#about-me .metrics-grid",
+          start: "clamp(top 92%)",
+          onEnter: () => {
+            if (metricsCounted) return;
+            metricsCounted = true;
+            metricVals.forEach((el, idx) => {
+              const endVal = parseInt(el.dataset.countEnd, 10);
+              if (!Number.isFinite(endVal)) return;
+              const counter = { val: 0 };
+              el.textContent = "0";
+              gsap.to(counter, {
+                val: endVal,
+                duration: 1.5,
+                delay: idx * 0.08,
+                ease: "power3.out",
+                onUpdate: () => {
+                  el.textContent = String(Math.round(counter.val));
+                },
+                onComplete: () => {
+                  el.textContent = String(endVal);
+                }
+              });
+            });
+          }
+        });
+      }
+
+      // 4. Section headings subtle slide-in
+      gsap.utils.toArray(".main-content .content-section:not(#about-me) .section-heading").forEach((heading) => {
+        gsap.from(heading, {
+          x: -16,
+          autoAlpha: 0,
+          duration: 0.48,
+          ease: "power2.out",
+          clearProps: "transform,opacity,visibility",
+          scrollTrigger: {
+            trigger: heading,
+            start: "clamp(top 92%)",
+            toggleActions: "play none none none"
+          }
+        });
+      });
+
+      // 5. News items staggered reveal
+      const newsItems = gsap.utils.toArray("#news .news-item");
+      if (newsItems.length) {
+        gsap.from(newsItems, {
+          y: 16,
+          autoAlpha: 0,
+          duration: 0.46,
+          stagger: 0.055,
+          ease: "power2.out",
+          clearProps: "transform,opacity,visibility",
+          scrollTrigger: {
+            trigger: "#news .news-card",
+            start: "clamp(top 90%)",
+            toggleActions: "play none none none"
+          }
+        });
+      }
+
+      // 6. Selected Research: per-paper top hairline draw + opposing image/text glide + hover lift
+      gsap.utils.toArray("#selected-research .paper-box").forEach((card) => {
+        const line = card.querySelector(".card-accent-line");
+        const imgCol = card.querySelector(".paper-box__image");
+        const txtCol = card.querySelector(".paper-box__text");
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: card,
+            start: "clamp(top 90%)",
+            toggleActions: "play none none none"
+          }
+        });
+        if (line) tl.from(line, { scaleX: 0, duration: 0.52, ease: "power2.out" }, 0);
+        tl.from(card, { y: 26, autoAlpha: 0, duration: 0.56, ease: "power3.out" }, 0);
+        if (imgCol) tl.from(imgCol, { x: -20, autoAlpha: 0, duration: 0.52, ease: "power3.out" }, 0.06);
+        if (txtCol) tl.from(txtCol, { x: 20, autoAlpha: 0, duration: 0.54, ease: "power3.out" }, 0.08);
+
+        bindCardHoverGlide(card, 1.012, -3);
+      });
+
+      // 7. Experience & Education: per-row top hairline + logo left / body right glide + hover lift
+      gsap.utils.toArray("#experience .timeline-group__title").forEach((title) => {
+        gsap.from(title, {
+          x: -14,
+          autoAlpha: 0,
+          duration: 0.44,
+          ease: "power2.out",
+          clearProps: "transform,opacity,visibility",
+          scrollTrigger: {
+            trigger: title,
+            start: "clamp(top 92%)",
+            toggleActions: "play none none none"
+          }
+        });
+      });
+
+      gsap.utils.toArray("#experience .timeline-item").forEach((row) => {
+        const line = row.querySelector(".card-accent-line");
+        const logo = row.querySelector(".timeline-logo-cell");
+        const body = row.querySelector(".timeline-body");
+
+        const rowTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: row,
+            start: "clamp(top 92%)",
+            toggleActions: "play none none none"
+          }
+        });
+        if (line) rowTl.from(line, { scaleX: 0, duration: 0.48, ease: "power2.out" }, 0);
+        rowTl.from(row, { y: 24, autoAlpha: 0, duration: 0.52, ease: "power3.out" }, 0);
+        if (logo) rowTl.from(logo, { x: -20, autoAlpha: 0, duration: 0.48, ease: "power3.out" }, 0.05);
+        if (body) rowTl.from(body, { x: 20, autoAlpha: 0, duration: 0.52, ease: "power3.out" }, 0.07);
+
+        bindCardHoverGlide(row, 1.014, -3);
+      });
+
+      // 8. Honors, Acknowledgements, Contact smooth reveals (clamp guarantees bottom sections never stay hidden)
+      const revealCard = (selector) => {
+        const target = document.querySelector(selector);
+        if (!target) return;
+        const line = target.querySelector(".card-accent-line");
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: target,
+            start: "clamp(top 92%)",
+            toggleActions: "play none none none"
+          }
+        });
+        if (line) tl.from(line, { scaleX: 0, duration: 0.48, ease: "power2.out" }, 0);
+        tl.from(target, { y: 22, autoAlpha: 0, duration: 0.54, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0);
+      };
+
+      revealCard("#honors-skills .honors-card");
+      revealCard("#acknowledgements .ack-card");
+      revealCard("#contact .contact-card");
+    });
+
+    refreshScrollTriggers();
+  }
+
+  /* ------------------------------------------------------------------------
+     Render All + Initialize
      ------------------------------------------------------------------------ */
   function renderAll() {
     renderMasthead();
@@ -756,10 +1217,14 @@
     renderProjects();
     renderExperience();
     renderHonorsSkills();
-    renderAcknowledgements();
-    renderContact();
+    renderAcknowledgements(false);
+    renderContact(null);
+    renderFooter();
+    setupGsapMotion();
   }
 
+  bindLightboxKeyboard();
   renderAll();
   setupScrollSpy();
+  window.addEventListener("load", refreshScrollTriggers);
 })();
