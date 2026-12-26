@@ -1735,9 +1735,94 @@ img {
 }
 
 /* ==========================================================================
-   iOS-Inspired Edge Marquee Glow (Click-Triggered Viewport & Card Rim Light)
-   Palette harmonized with 60 Mist / 30 Cobalt / 10 Amber + Liquid Speculars
+   Physical Shockwave (Lens + 8% RGB Dispersion + 4 Rings + Border Specular)
+   & iOS 27.3-Inspired Edge Refraction Marquee Glow
    ========================================================================== */
+
+/* Full-viewport 4-ring feathered tint & 8% RGB dispersion canvas */
+.shockwave-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 94;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity;
+}
+
+/* Physical optical glass lens ring (backdrop refraction + subtle contrast bend) */
+.shockwave-lens {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  z-index: 93;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(2.6px) saturate(1.26) contrast(1.06);
+  -webkit-backdrop-filter: blur(2.6px) saturate(1.26) contrast(1.06);
+  /* Hollow ring mask so only the wavefront annulus refracts the underlying DOM */
+  -webkit-mask-image: radial-gradient(
+    circle,
+    transparent 64%,
+    rgba(0, 0, 0, 0.55) 76%,
+    #000000 84%,
+    rgba(0, 0, 0, 0.5) 93%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle,
+    transparent 64%,
+    rgba(0, 0, 0, 0.55) 76%,
+    #000000 84%,
+    rgba(0, 0, 0, 0.5) 93%,
+    transparent 100%
+  );
+  will-change: width, height, opacity;
+}
+
+/* Layer 6: Real-time Border / Divider Specular Reflection + Chromatic Rim on Cards */
+.wave-reactive {
+  --wave-hit: 0;
+  --wave-rx: 0px;
+  --wave-ry: 0px;
+}
+
+.wave-reactive.is-wave-lit {
+  border-color: rgba(29, 91, 255, calc(0.18 + var(--wave-hit) * 0.56)) !important;
+  box-shadow:
+    /* Red +8% outward chromatic fringe */
+    calc(var(--wave-rx) * 1.08) calc(var(--wave-ry) * 1.08) 12px rgba(245, 110, 80, calc(var(--wave-hit) * 0.24)),
+    /* Blue -8% inward chromatic fringe */
+    calc(var(--wave-rx) * -0.92) calc(var(--wave-ry) * -0.92) 12px rgba(29, 91, 255, calc(var(--wave-hit) * 0.28)),
+    /* Crisp amber-cobalt specular border highlight */
+    0 0 0 calc(var(--wave-hit) * 1.6px) rgba(251, 191, 36, calc(var(--wave-hit) * 0.52)),
+    inset 0 0 18px rgba(56, 189, 248, calc(var(--wave-hit) * 0.16)),
+    var(--shadow-card) !important;
+}
+
+/* Specular divider reflection inside News & Honors lists when wave sweeps across */
+.wave-reactive.is-wave-lit .news-item,
+.wave-reactive.is-wave-lit .honors-list li {
+  border-bottom-color: rgba(29, 91, 255, calc(0.12 + var(--wave-hit) * 0.34));
+}
+
+/* Subtle 8% RGB chromatic aberration pulse on card titles at peak wavefront pass */
+.wave-reactive.is-wave-lit .paper-title,
+.wave-reactive.is-wave-lit .timeline-org,
+.wave-reactive.is-wave-lit .author__name {
+  text-shadow:
+    calc(var(--wave-rx) * 0.36) calc(var(--wave-ry) * 0.2) 0 rgba(255, 95, 120, calc(var(--wave-hit) * 0.36)),
+    calc(var(--wave-rx) * -0.34) calc(var(--wave-ry) * -0.2) 0 rgba(29, 130, 255, calc(var(--wave-hit) * 0.38));
+}
+
+/* Layer 5: iOS 27.3 Beveled-Glass Edge Refraction + Rotating Marquee Glow */
 .edge-marquee {
   position: fixed;
   inset: 0;
@@ -1751,7 +1836,7 @@ img {
 .edge-marquee__layer {
   position: absolute;
   inset: 0;
-  border-radius: 0;
+  border-radius: 14px;
   overflow: hidden;
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -1764,40 +1849,47 @@ img {
   will-change: opacity, transform;
 }
 
+/* Beveled-glass inner edge refraction band (iOS 27.3 signature edge bend) */
+.edge-marquee__refract {
+  padding: 18px;
+  backdrop-filter: blur(5px) saturate(1.38) contrast(1.06);
+  -webkit-backdrop-filter: blur(5px) saturate(1.38) contrast(1.06);
+  box-shadow: inset 0 0 26px rgba(29, 91, 255, 0.16);
+}
+
 /* Soft inward neon diffusion glow */
 .edge-marquee__bloom {
-  padding: 13px;
-  filter: blur(14px) saturate(1.25);
-  opacity: 0.92;
+  padding: 15px;
+  filter: blur(15px) saturate(1.32);
+  opacity: 0.9;
 }
 
 /* Crisp liquid-glass marquee rim */
 .edge-marquee__ring {
-  padding: 4px;
-  filter: blur(0.45px) saturate(1.18);
+  padding: 4.5px;
+  filter: blur(0.45px) saturate(1.22);
   opacity: 1;
 }
 
-/* Oversized GPU-rotated conic gradient ribbon */
+/* Oversized GPU-rotated conic gradient ribbon (Aurora + Cobalt + Amber spectrum) */
 .edge-marquee__spinner {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 170vmax;
-  height: 170vmax;
-  margin-left: -85vmax;
-  margin-top: -85vmax;
+  width: 175vmax;
+  height: 175vmax;
+  margin-left: -87.5vmax;
+  margin-top: -87.5vmax;
   background: conic-gradient(
     from 0deg,
-    #1d5bff 0deg,
-    #38bdf8 48deg,
-    #93c5fd 84deg,
-    #818cf8 124deg,
-    #f59e0b 172deg,
-    #fbbf24 206deg,
-    #60a5fa 254deg,
-    #2563eb 304deg,
-    #1d5bff 360deg
+    rgb(29, 91, 255) 0deg,
+    rgb(110, 150, 255) 45deg,
+    rgb(168, 125, 255) 95deg,
+    rgb(255, 130, 185) 145deg,
+    rgb(245, 158, 11) 195deg,
+    rgb(252, 211, 128) 235deg,
+    rgb(56, 189, 248) 290deg,
+    rgb(29, 91, 255) 360deg
   );
   will-change: transform;
 }
@@ -1815,8 +1907,8 @@ img {
   background: radial-gradient(
     circle,
     rgba(251, 191, 36, 0.72) 0%,
-    rgba(56, 189, 248, 0.56) 32%,
-    rgba(29, 91, 255, 0.34) 60%,
+    rgba(168, 125, 255, 0.44) 30%,
+    rgba(29, 91, 255, 0.34) 58%,
     rgba(29, 91, 255, 0) 76%
   );
   filter: blur(14px);
@@ -1856,25 +1948,32 @@ img {
   transform: translate(-50%, -50%);
   background: conic-gradient(
     from 0deg,
-    #1d5bff 0deg,
-    #38bdf8 65deg,
-    #818cf8 135deg,
-    #f59e0b 195deg,
-    #fbbf24 235deg,
-    #38bdf8 300deg,
-    #1d5bff 360deg
+    rgb(29, 91, 255) 0deg,
+    rgb(168, 125, 255) 95deg,
+    rgb(255, 135, 185) 160deg,
+    rgb(245, 158, 11) 215deg,
+    rgb(56, 189, 248) 290deg,
+    rgb(29, 91, 255) 360deg
   );
   will-change: transform;
 }
 
 @media (max-width: 767px) {
+  .edge-marquee__layer {
+    border-radius: 8px;
+  }
+
+  .edge-marquee__refract {
+    padding: 11px;
+  }
+
   .edge-marquee__bloom {
-    padding: 9px;
+    padding: 10px;
     filter: blur(10px) saturate(1.25);
   }
 
   .edge-marquee__ring {
-    padding: 3px;
+    padding: 3.5px;
   }
 
   .edge-marquee__origin {

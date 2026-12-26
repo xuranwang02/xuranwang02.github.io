@@ -1104,32 +1104,91 @@
   }
 
   /* ------------------------------------------------------------------------
-     iOS-Inspired Edge Marquee Glow (Viewport Rim + Card Rim Click Effect)
+     6-Layer Physical Optical Shockwave + iOS 27.3 Edge Refraction Marquee
+     Inspired by Dia Opening Halo & iOS 27.3 Screen-Edge Glow:
+       1. Fast ease-out radial wavefront launch from click origin
+       2. Physical lens distortion (backdrop optical glass ring + radial card flex)
+       3. 8% RGB chromatic aberration (+8% R / 0% G / -8% B wavefront & text/border)
+       4. 4 smooth concentric feathered color rings (Light-mode tint harmony)
+       5. iOS 27.3 beveled-glass edge refraction & rotating marquee rim on perimeter hit
+       6. Real-time specular border / divider reflection as wavefront sweeps cards
      ------------------------------------------------------------------------ */
   function setupEdgeMarqueeGlow() {
     const overlay = document.getElementById("edge-marquee-glow");
-    if (!overlay) return;
+    const canvas = document.getElementById("shockwave-canvas");
+    const lensEl = document.getElementById("shockwave-lens");
+    if (!overlay || !canvas) return;
 
+    const ctx = canvas.getContext("2d");
     const bloomSpinner = overlay.querySelector('[data-marquee-spinner="bloom"]');
     const ringSpinner = overlay.querySelector('[data-marquee-spinner="ring"]');
     const originEl = document.getElementById("edge-marquee-origin");
 
-    const INTERACTIVE_SELECTOR = "a, button, input, textarea, select, label, [role='tab'], [role='button']";
+    const INTERACTIVE_SELECTOR =
+      "a, button, input, textarea, select, label, [role='tab'], [role='button']";
     const CARD_SELECTOR =
       ".sidebar, .about-card, .news-card, .paper-box, .timeline-item, .honors-card, .ack-card, .contact-card";
+
+    // Harmonized Light-Mode 4-Ring Spectral Presets (60 Mist / 30 Cobalt / 10 Amber default)
+    const RING_PALETTE = [
+      { rgb: "29, 91, 255", offset: 1.0, alpha: 0.24 },    // Outer: Bright Cobalt
+      { rgb: "136, 118, 255", offset: 0.89, alpha: 0.20 }, // Mid-outer: Aurora Violet-Blue
+      { rgb: "245, 158, 11", offset: 0.78, alpha: 0.21 },  // Mid-inner: Amber Gold
+      { rgb: "252, 211, 128", offset: 0.67, alpha: 0.16 }  // Inner tail: Warm Morning Gold
+    ];
 
     let activeAngle = 0;
     let marqueeTl = null;
     let originTween = null;
+    let waveRafId = null;
+    let activeCards = [];
+
+    function syncCanvasSize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    syncCanvasSize();
+    window.addEventListener("resize", syncCanvasSize);
+
+    // Steep initial launch + long smooth deceleration tail (matching video ease curve)
+    function fastEaseOut(t) {
+      return 1 - Math.pow(1 - t, 3.25);
+    }
 
     function computeClickAngle(clientX, clientY) {
       const cx = window.innerWidth * 0.5;
       const cy = window.innerHeight * 0.5;
-      // Align conic gradient's bright amber-cobalt highlight toward the clicked edge
       return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI + 90;
     }
 
-    function triggerViewportMarquee(clientX, clientY, intensity = 1) {
+    function clearCardWaveStates() {
+      activeCards.forEach(({ el }) => {
+        el.classList.remove("is-wave-lit");
+        el.style.removeProperty("--wave-hit");
+        el.style.removeProperty("--wave-rx");
+        el.style.removeProperty("--wave-ry");
+        if (window.gsap) {
+          window.gsap.to(el, {
+            x: 0,
+            y: 0,
+            scale: 1,
+            duration: 0.28,
+            ease: "power2.out",
+            overwrite: "auto"
+          });
+        }
+      });
+      activeCards = [];
+    }
+
+    function triggerEdgeRefractionMarquee(clientX, clientY, intensity = 1, delaySec = 0) {
       const gsap = window.gsap;
       const reduced = prefersReducedMotion();
 
@@ -1155,33 +1214,30 @@
       const startAngle = computeClickAngle(clientX, clientY);
       activeAngle = startAngle;
 
-      gsap.set(overlay, { autoAlpha: 0 });
       if (bloomSpinner) gsap.set(bloomSpinner, { rotation: startAngle });
-      if (ringSpinner) gsap.set(ringSpinner, { rotation: startAngle - 18 });
+      if (ringSpinner) gsap.set(ringSpinner, { rotation: startAngle - 16 });
 
-      // Origin liquid light ripple burst from exact click coordinates
       if (originEl) {
         originTween = gsap.fromTo(
           originEl,
-          { scale: 0.22, autoAlpha: 0.95 * intensity },
+          { scale: 0.2, autoAlpha: 0.92 * intensity },
           {
-            scale: 1.55,
+            scale: 1.65,
             autoAlpha: 0,
-            duration: 0.78,
+            duration: 0.72,
             ease: "power2.out",
             overwrite: "auto"
           }
         );
       }
 
-      // Main iOS liquid marquee perimeter sweep + smooth glow pulse + fade out
-      marqueeTl = gsap.timeline();
+      marqueeTl = gsap.timeline({ delay: delaySec });
       marqueeTl
         .to(
           overlay,
           {
             autoAlpha: intensity,
-            duration: 0.24,
+            duration: 0.26,
             ease: "power2.out"
           },
           0
@@ -1189,9 +1245,9 @@
         .to(
           [bloomSpinner, ringSpinner].filter(Boolean),
           {
-            rotation: "+=540",
-            duration: 2.75,
-            ease: "power1.inOut"
+            rotation: "+=480",
+            duration: 2.35,
+            ease: "power2.out"
           },
           0
         )
@@ -1199,22 +1255,223 @@
           overlay,
           {
             autoAlpha: 0.78 * intensity,
-            duration: 0.55,
+            duration: 0.42,
             ease: "sine.inOut",
             yoyo: true,
             repeat: 1
           },
-          0.35
+          0.32
         )
         .to(
           overlay,
           {
             autoAlpha: 0,
-            duration: 0.72,
+            duration: 0.78,
             ease: "power2.inOut"
           },
-          2.05
+          1.55
         );
+    }
+
+    function triggerPhysicalShockwave(originX, originY, intensity = 1) {
+      if (prefersReducedMotion()) {
+        triggerEdgeRefractionMarquee(originX, originY, intensity, 0);
+        return;
+      }
+
+      if (waveRafId) {
+        window.cancelAnimationFrame(waveRafId);
+        waveRafId = null;
+      }
+      clearCardWaveStates();
+      syncCanvasSize();
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      // Maximum distance from click point to the farthest viewport corner
+      const maxRadius = Math.hypot(
+        Math.max(originX, vw - originX),
+        Math.max(originY, vh - originY)
+      ) + 120;
+
+      // Nearest viewport edge distance determines exact moment the wave hits the screen rim
+      const nearestEdgeDist = Math.min(originX, vw - originX, originY, vh - originY);
+      const edgeHitRatio = Math.min(0.45, Math.max(0.03, nearestEdgeDist / maxRadius));
+
+      // Snapshot visible cards once per wave (zero layout thrashing during animation frames!)
+      activeCards = Array.from(document.querySelectorAll(CARD_SELECTOR))
+        .map((el) => {
+          el.classList.add("wave-reactive");
+          const rect = el.getBoundingClientRect();
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.5;
+          const dx = cx - originX;
+          const dy = cy - originY;
+          const dist = Math.hypot(dx, dy);
+          const nx = dist > 0.01 ? dx / dist : 0;
+          const ny = dist > 0.01 ? dy / dist : 0;
+          return { el, dist, nx, ny, halfDiag: Math.hypot(rect.width, rect.height) * 0.35 };
+        })
+        .filter((item) => item.dist < maxRadius + 300);
+
+      const totalDurationMs = 1750;
+      const startTime = performance.now();
+      let edgeTriggered = false;
+
+      canvas.style.visibility = "visible";
+      canvas.style.opacity = "1";
+      if (lensEl) {
+        lensEl.style.left = `${originX}px`;
+        lensEl.style.top = `${originY}px`;
+        lensEl.style.visibility = "visible";
+      }
+
+      // Immediately launch subtle origin flash; full edge marquee fires when wavefront hits rim
+      if (nearestEdgeDist <= 96) {
+        edgeTriggered = true;
+        triggerEdgeRefractionMarquee(originX, originY, intensity, 0);
+      }
+
+      function drawFrame(now) {
+        const elapsed = now - startTime;
+        const linearT = Math.min(1, elapsed / totalDurationMs);
+        const easedT = fastEaseOut(linearT);
+        const radius = 16 + easedT * maxRadius;
+
+        // Broad feathered band (~15% of viewport width at peak spread)
+        const bandWidth = Math.max(85, Math.min(vw, vh) * (0.13 + easedT * 0.07));
+        // Fade envelope: brisk swell in, progressive airy fade out
+        const fadeIn = Math.min(1, linearT / 0.09);
+        const fadeOut = Math.pow(1 - linearT, 1.35);
+        const masterAlpha = fadeIn * fadeOut * intensity;
+
+        if (!edgeTriggered && easedT >= edgeHitRatio) {
+          edgeTriggered = true;
+          triggerEdgeRefractionMarquee(originX, originY, intensity, 0);
+        }
+
+        ctx.clearRect(0, 0, vw, vh);
+
+        if (masterAlpha > 0.004) {
+          // 1) Draw 4 smooth concentric feathered color rings (Light-mode tint harmony)
+          RING_PALETTE.forEach((ring) => {
+            const rCenter = radius * ring.offset;
+            const innerR = Math.max(0, rCenter - bandWidth * 0.55);
+            const outerR = Math.max(innerR + 4, rCenter + bandWidth * 0.45);
+            if (outerR <= 4) return;
+
+            const grad = ctx.createRadialGradient(originX, originY, innerR, originX, originY, outerR);
+            const peakA = ring.alpha * masterAlpha;
+            grad.addColorStop(0, `rgba(${ring.rgb}, 0)`);
+            grad.addColorStop(0.42, `rgba(${ring.rgb}, ${(peakA * 0.65).toFixed(4)})`);
+            grad.addColorStop(0.62, `rgba(${ring.rgb}, ${peakA.toFixed(4)})`);
+            grad.addColorStop(0.84, `rgba(${ring.rgb}, ${(peakA * 0.35).toFixed(4)})`);
+            grad.addColorStop(1, `rgba(${ring.rgb}, 0)`);
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(originX, originY, outerR, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // 2) Draw crisp 8% RGB Chromatic Aberration wavefront (+8% Red / 0% Specular / -8% Blue)
+          const chromaticWidth = Math.max(10, bandWidth * 0.14);
+          const chromaAlpha = masterAlpha * 0.52;
+
+          // Red channel shifted +8% outward
+          const rRed = radius * 1.035;
+          ctx.save();
+          ctx.lineWidth = chromaticWidth * 0.45;
+          ctx.strokeStyle = `rgba(255, 92, 128, ${(chromaAlpha * 0.78).toFixed(4)})`;
+          ctx.filter = "blur(4px)";
+          ctx.beginPath();
+          ctx.arc(originX, originY, rRed, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Blue/Cyan channel shifted -8% inward
+          const rBlue = Math.max(4, radius * 0.955);
+          ctx.strokeStyle = `rgba(29, 132, 255, ${(chromaAlpha * 0.85).toFixed(4)})`;
+          ctx.beginPath();
+          ctx.arc(originX, originY, rBlue, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Specular liquid glass crest at exact wavefront center
+          ctx.lineWidth = 2.2;
+          ctx.filter = "blur(1px)";
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(masterAlpha * 0.72).toFixed(4)})`;
+          ctx.beginPath();
+          ctx.arc(originX, originY, radius * 0.995, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3) Update optical glass lens ring (backdrop refraction annulus)
+        if (lensEl) {
+          const diam = radius * 2.04;
+          lensEl.style.width = `${diam}px`;
+          lensEl.style.height = `${diam}px`;
+          lensEl.style.opacity = String(Math.min(0.95, masterAlpha * 1.15));
+        }
+
+        // 4) Real-time physical card lens flex + border specular reflection + 8% RGB fringe
+        const hitBand = Math.max(130, bandWidth * 1.15);
+        activeCards.forEach((item) => {
+          const delta = radius - item.dist;
+          const absDelta = Math.abs(delta);
+          if (absDelta < hitBand) {
+            const norm = 1 - absDelta / hitBand; // 0..1 peak at exact wave pass
+            const hit = norm * norm * masterAlpha;
+            const signedPhase = delta / hitBand; // -1 (approaching) .. 0 .. +1 (passed)
+            // Outer side stretches outward, inner side gently compresses (optical lens profile)
+            const push = Math.sin(signedPhase * Math.PI) * -4.2 * norm * masterAlpha;
+            const microScale = 1 + Math.sin(norm * Math.PI) * 0.01 * masterAlpha;
+
+            item.el.classList.add("is-wave-lit");
+            item.el.style.setProperty("--wave-hit", hit.toFixed(3));
+            item.el.style.setProperty("--wave-rx", `${(item.nx * 3.8 * hit).toFixed(2)}px`);
+            item.el.style.setProperty("--wave-ry", `${(item.ny * 3.8 * hit).toFixed(2)}px`);
+
+            if (window.gsap) {
+              window.gsap.set(item.el, {
+                x: item.nx * push,
+                y: item.ny * push,
+                scale: microScale
+              });
+            }
+          } else if (item.el.classList.contains("is-wave-lit")) {
+            item.el.classList.remove("is-wave-lit");
+            item.el.style.removeProperty("--wave-hit");
+            item.el.style.removeProperty("--wave-rx");
+            item.el.style.removeProperty("--wave-ry");
+            if (window.gsap) {
+              window.gsap.to(item.el, {
+                x: 0,
+                y: 0,
+                scale: 1,
+                duration: 0.3,
+                ease: "power2.out",
+                overwrite: "auto"
+              });
+            }
+          }
+        });
+
+        if (linearT < 1) {
+          waveRafId = window.requestAnimationFrame(drawFrame);
+        } else {
+          waveRafId = null;
+          ctx.clearRect(0, 0, vw, vh);
+          canvas.style.opacity = "0";
+          canvas.style.visibility = "hidden";
+          if (lensEl) {
+            lensEl.style.opacity = "0";
+            lensEl.style.visibility = "hidden";
+          }
+          clearCardWaveStates();
+        }
+      }
+
+      waveRafId = window.requestAnimationFrame(drawFrame);
     }
 
     function triggerCardRimMarquee(card) {
@@ -1242,22 +1499,19 @@
     }
 
     document.addEventListener("pointerdown", (event) => {
-      // Only primary click / touch
       if (event.button !== undefined && event.button !== 0) return;
-      // Ignore while lightbox preview is open
       const lightbox = document.getElementById("lightbox");
       if (lightbox && !lightbox.hidden) return;
 
       const target = event.target;
       if (!target || !target.closest) return;
-      // Never hijack interactive controls
       if (target.closest(INTERACTIVE_SELECTOR)) return;
 
       const x = event.clientX;
       const y = event.clientY;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const edgeMargin = vw <= 767 ? 46 : 88;
+      const edgeMargin = vw <= 767 ? 48 : 96;
 
       const nearViewportEdge =
         x <= edgeMargin ||
@@ -1268,26 +1522,22 @@
       const card = target.closest(CARD_SELECTOR);
 
       if (!card) {
-        // Clicked anywhere on viewport edge or ambient mist canvas outside cards
-        triggerViewportMarquee(x, y, 1);
+        // Click on viewport edge or ambient mist backdrop -> full 6-layer physical shockwave + iOS 27.3 edge marquee
+        triggerPhysicalShockwave(x, y, 1);
         return;
       }
 
-      // Check if user clicked along the rim of a card
       const rect = card.getBoundingClientRect();
-      const cardEdgeBand = 28;
+      const cardEdgeBand = 32;
       const nearCardEdge =
         x - rect.left <= cardEdgeBand ||
         rect.right - x <= cardEdgeBand ||
         y - rect.top <= cardEdgeBand ||
         rect.bottom - y <= cardEdgeBand;
 
-      if (nearViewportEdge) {
-        triggerViewportMarquee(x, y, 1);
-        if (nearCardEdge) triggerCardRimMarquee(card);
-      } else if (nearCardEdge) {
+      if (nearViewportEdge || nearCardEdge) {
         triggerCardRimMarquee(card);
-        triggerViewportMarquee(x, y, 0.72);
+        triggerPhysicalShockwave(x, y, nearViewportEdge ? 1 : 0.85);
       }
     });
   }
