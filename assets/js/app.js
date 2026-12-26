@@ -1129,12 +1129,12 @@
     const CARD_SELECTOR =
       ".sidebar, .about-card, .news-card, .paper-box, .timeline-item, .honors-card, .ack-card, .contact-card";
 
-    // Harmonized Light-Mode 4-Ring Spectral Presets (60 Mist / 30 Cobalt / 10 Amber default)
+    // Airy pastel 4-ring spectral tint (soft mist-blue, lavender, warm apricot-gold)
     const RING_PALETTE = [
-      { rgb: "29, 91, 255", offset: 1.0, alpha: 0.24 },    // Outer: Bright Cobalt
-      { rgb: "136, 118, 255", offset: 0.89, alpha: 0.20 }, // Mid-outer: Aurora Violet-Blue
-      { rgb: "245, 158, 11", offset: 0.78, alpha: 0.21 },  // Mid-inner: Amber Gold
-      { rgb: "252, 211, 128", offset: 0.67, alpha: 0.16 }  // Inner tail: Warm Morning Gold
+      { rgb: "110, 158, 255", offset: 1.0, alpha: 0.12 },  // Outer: Soft Mist-Cobalt
+      { rgb: "184, 162, 255", offset: 0.89, alpha: 0.10 }, // Mid-outer: Pastel Lavender
+      { rgb: "252, 198, 126", offset: 0.78, alpha: 0.10 }, // Mid-inner: Soft Warm Amber
+      { rgb: "254, 232, 186", offset: 0.67, alpha: 0.08 }  // Inner tail: Pale Morning Gold
     ];
 
     let activeAngle = 0;
@@ -1157,9 +1157,9 @@
     syncCanvasSize();
     window.addEventListener("resize", syncCanvasSize);
 
-    // Steep initial launch + long smooth deceleration tail (matching video ease curve)
+    // Gentle ease-out curve (smooth launch + soft lingering deceleration tail)
     function fastEaseOut(t) {
-      return 1 - Math.pow(1 - t, 3.25);
+      return 1 - Math.pow(1 - t, 2.45);
     }
 
     function computeClickAngle(clientX, clientY) {
@@ -1220,11 +1220,11 @@
       if (originEl) {
         originTween = gsap.fromTo(
           originEl,
-          { scale: 0.2, autoAlpha: 0.92 * intensity },
+          { scale: 0.26, autoAlpha: 0.62 * intensity },
           {
-            scale: 1.65,
+            scale: 1.5,
             autoAlpha: 0,
-            duration: 0.72,
+            duration: 0.95,
             ease: "power2.out",
             overwrite: "auto"
           }
@@ -1236,8 +1236,8 @@
         .to(
           overlay,
           {
-            autoAlpha: intensity,
-            duration: 0.26,
+            autoAlpha: 0.84 * intensity,
+            duration: 0.42,
             ease: "power2.out"
           },
           0
@@ -1245,31 +1245,31 @@
         .to(
           [bloomSpinner, ringSpinner].filter(Boolean),
           {
-            rotation: "+=480",
-            duration: 2.35,
-            ease: "power2.out"
+            rotation: "+=300",
+            duration: 2.65,
+            ease: "power1.inOut"
           },
           0
         )
         .to(
           overlay,
           {
-            autoAlpha: 0.78 * intensity,
-            duration: 0.42,
+            autoAlpha: 0.64 * intensity,
+            duration: 0.55,
             ease: "sine.inOut",
             yoyo: true,
             repeat: 1
           },
-          0.32
+          0.45
         )
         .to(
           overlay,
           {
             autoAlpha: 0,
-            duration: 0.78,
+            duration: 1.05,
             ease: "power2.inOut"
           },
-          1.55
+          1.6
         );
     }
 
@@ -1314,7 +1314,7 @@
         })
         .filter((item) => item.dist < maxRadius + 300);
 
-      const totalDurationMs = 1750;
+      const totalDurationMs = 2150;
       const startTime = performance.now();
       let edgeTriggered = false;
 
@@ -1338,11 +1338,11 @@
         const easedT = fastEaseOut(linearT);
         const radius = 16 + easedT * maxRadius;
 
-        // Broad feathered band (~15% of viewport width at peak spread)
-        const bandWidth = Math.max(85, Math.min(vw, vh) * (0.13 + easedT * 0.07));
-        // Fade envelope: brisk swell in, progressive airy fade out
-        const fadeIn = Math.min(1, linearT / 0.09);
-        const fadeOut = Math.pow(1 - linearT, 1.35);
+        // Broad, airy feathered band for soft optical swell
+        const bandWidth = Math.max(105, Math.min(vw, vh) * (0.16 + easedT * 0.08));
+        // Gentle swell in + long airy fade out
+        const fadeIn = Math.min(1, linearT / 0.16);
+        const fadeOut = Math.pow(1 - linearT, 1.55);
         const masterAlpha = fadeIn * fadeOut * intensity;
 
         if (!edgeTriggered && easedT >= edgeHitRatio) {
@@ -1353,19 +1353,19 @@
         ctx.clearRect(0, 0, vw, vh);
 
         if (masterAlpha > 0.004) {
-          // 1) Draw 4 smooth concentric feathered color rings (Light-mode tint harmony)
+          // 1) Draw 4 smooth concentric feathered pastel color rings
           RING_PALETTE.forEach((ring) => {
             const rCenter = radius * ring.offset;
-            const innerR = Math.max(0, rCenter - bandWidth * 0.55);
-            const outerR = Math.max(innerR + 4, rCenter + bandWidth * 0.45);
+            const innerR = Math.max(0, rCenter - bandWidth * 0.6);
+            const outerR = Math.max(innerR + 4, rCenter + bandWidth * 0.5);
             if (outerR <= 4) return;
 
             const grad = ctx.createRadialGradient(originX, originY, innerR, originX, originY, outerR);
             const peakA = ring.alpha * masterAlpha;
             grad.addColorStop(0, `rgba(${ring.rgb}, 0)`);
-            grad.addColorStop(0.42, `rgba(${ring.rgb}, ${(peakA * 0.65).toFixed(4)})`);
-            grad.addColorStop(0.62, `rgba(${ring.rgb}, ${peakA.toFixed(4)})`);
-            grad.addColorStop(0.84, `rgba(${ring.rgb}, ${(peakA * 0.35).toFixed(4)})`);
+            grad.addColorStop(0.4, `rgba(${ring.rgb}, ${(peakA * 0.58).toFixed(4)})`);
+            grad.addColorStop(0.6, `rgba(${ring.rgb}, ${peakA.toFixed(4)})`);
+            grad.addColorStop(0.84, `rgba(${ring.rgb}, ${(peakA * 0.32).toFixed(4)})`);
             grad.addColorStop(1, `rgba(${ring.rgb}, 0)`);
 
             ctx.fillStyle = grad;
@@ -1374,62 +1374,60 @@
             ctx.fill();
           });
 
-          // 2) Draw crisp 8% RGB Chromatic Aberration wavefront (+8% Red / 0% Specular / -8% Blue)
-          const chromaticWidth = Math.max(10, bandWidth * 0.14);
-          const chromaAlpha = masterAlpha * 0.52;
+          // 2) Draw gentle 8% RGB Chromatic Aberration wavefront (+8% Soft Coral / 0% Specular / -8% Soft Sky-Cobalt)
+          const chromaticWidth = Math.max(10, bandWidth * 0.12);
+          const chromaAlpha = masterAlpha * 0.26;
 
-          // Red channel shifted +8% outward
-          const rRed = radius * 1.035;
+          const rRed = radius * 1.032;
           ctx.save();
-          ctx.lineWidth = chromaticWidth * 0.45;
-          ctx.strokeStyle = `rgba(255, 92, 128, ${(chromaAlpha * 0.78).toFixed(4)})`;
-          ctx.filter = "blur(4px)";
+          ctx.lineWidth = chromaticWidth * 0.42;
+          ctx.strokeStyle = `rgba(255, 140, 165, ${(chromaAlpha * 0.72).toFixed(4)})`;
+          ctx.filter = "blur(6px)";
           ctx.beginPath();
           ctx.arc(originX, originY, rRed, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Blue/Cyan channel shifted -8% inward
-          const rBlue = Math.max(4, radius * 0.955);
-          ctx.strokeStyle = `rgba(29, 132, 255, ${(chromaAlpha * 0.85).toFixed(4)})`;
+          const rBlue = Math.max(4, radius * 0.958);
+          ctx.strokeStyle = `rgba(96, 165, 255, ${(chromaAlpha * 0.78).toFixed(4)})`;
           ctx.beginPath();
           ctx.arc(originX, originY, rBlue, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Specular liquid glass crest at exact wavefront center
-          ctx.lineWidth = 2.2;
-          ctx.filter = "blur(1px)";
-          ctx.strokeStyle = `rgba(255, 255, 255, ${(masterAlpha * 0.72).toFixed(4)})`;
+          // Soft liquid glass crest at wavefront center
+          ctx.lineWidth = 1.6;
+          ctx.filter = "blur(1.8px)";
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(masterAlpha * 0.42).toFixed(4)})`;
           ctx.beginPath();
           ctx.arc(originX, originY, radius * 0.995, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
 
-        // 3) Update optical glass lens ring (backdrop refraction annulus)
+        // 3) Update optical glass lens ring (gentle backdrop refraction annulus)
         if (lensEl) {
           const diam = radius * 2.04;
           lensEl.style.width = `${diam}px`;
           lensEl.style.height = `${diam}px`;
-          lensEl.style.opacity = String(Math.min(0.95, masterAlpha * 1.15));
+          lensEl.style.opacity = String(Math.min(0.75, masterAlpha * 0.85));
         }
 
-        // 4) Real-time physical card lens flex + border specular reflection + 8% RGB fringe
-        const hitBand = Math.max(130, bandWidth * 1.15);
+        // 4) Gentle physical card ripple + soft border specular reflection + subtle RGB fringe
+        const hitBand = Math.max(150, bandWidth * 1.2);
         activeCards.forEach((item) => {
           const delta = radius - item.dist;
           const absDelta = Math.abs(delta);
           if (absDelta < hitBand) {
-            const norm = 1 - absDelta / hitBand; // 0..1 peak at exact wave pass
+            const norm = 1 - absDelta / hitBand;
             const hit = norm * norm * masterAlpha;
-            const signedPhase = delta / hitBand; // -1 (approaching) .. 0 .. +1 (passed)
-            // Outer side stretches outward, inner side gently compresses (optical lens profile)
-            const push = Math.sin(signedPhase * Math.PI) * -4.2 * norm * masterAlpha;
-            const microScale = 1 + Math.sin(norm * Math.PI) * 0.01 * masterAlpha;
+            const signedPhase = delta / hitBand;
+            // Subtle water-like lens ripple (soft enough to keep text effortlessly calm)
+            const push = Math.sin(signedPhase * Math.PI) * -1.8 * norm * masterAlpha;
+            const microScale = 1 + Math.sin(norm * Math.PI) * 0.0045 * masterAlpha;
 
             item.el.classList.add("is-wave-lit");
             item.el.style.setProperty("--wave-hit", hit.toFixed(3));
-            item.el.style.setProperty("--wave-rx", `${(item.nx * 3.8 * hit).toFixed(2)}px`);
-            item.el.style.setProperty("--wave-ry", `${(item.ny * 3.8 * hit).toFixed(2)}px`);
+            item.el.style.setProperty("--wave-rx", `${(item.nx * 2.4 * hit).toFixed(2)}px`);
+            item.el.style.setProperty("--wave-ry", `${(item.ny * 2.4 * hit).toFixed(2)}px`);
 
             if (window.gsap) {
               window.gsap.set(item.el, {
@@ -1448,7 +1446,7 @@
                 x: 0,
                 y: 0,
                 scale: 1,
-                duration: 0.3,
+                duration: 0.42,
                 ease: "power2.out",
                 overwrite: "auto"
               });
@@ -1493,9 +1491,9 @@
       gsap.set(spinner, { rotation: activeAngle });
 
       const tl = gsap.timeline();
-      tl.to(glowEl, { opacity: 1, duration: 0.2, ease: "power2.out" }, 0)
-        .to(spinner, { rotation: "+=420", duration: 1.85, ease: "power1.inOut" }, 0)
-        .to(glowEl, { opacity: 0, duration: 0.55, ease: "power2.in" }, 1.3);
+      tl.to(glowEl, { opacity: 0.65, duration: 0.32, ease: "power2.out" }, 0)
+        .to(spinner, { rotation: "+=280", duration: 2.1, ease: "power1.inOut" }, 0)
+        .to(glowEl, { opacity: 0, duration: 0.72, ease: "power2.in" }, 1.38);
     }
 
     document.addEventListener("pointerdown", (event) => {
