@@ -66,7 +66,7 @@ window.SITE_DATA = {
       "<strong>High-Performance Computing (HPC):</strong> GPU parallel computing (CUDA / Tensor Cores).",
       "<strong>Artificial Intelligence (AI):</strong> LLM post-training, retrieval-augmented generation (RAG), and efficient AI inference systems.",
       "<strong>Approximate Nearest Neighbor Search (ANNS):</strong> High-dimensional vector indexing, metric similarity search, and hardware-accelerated retrieval.",
-      "<strong>Embodied AI:</strong> Vision-Language-Action (VLA) models, World Models, and Agentic Robotics."
+      "<strong>Embodied AI:</strong> Robot-Use Agents (RUA), Vision-Language-Action (VLA) models, and World Models."
     ],
     closingNote:
       "Feel free to reach out for research collaborations, technical discussions, or internship / academic exchanges."
