@@ -1206,6 +1206,195 @@
   }
 
   /* ------------------------------------------------------------------------
+     iOS-Inspired Edge Marquee Glow (Viewport Rim + Card Rim Click Effect)
+     ------------------------------------------------------------------------ */
+  function setupEdgeMarqueeGlow() {
+    const overlay = document.getElementById("edge-marquee-glow");
+    if (!overlay) return;
+
+    const bloomSpinner = overlay.querySelector('[data-marquee-spinner="bloom"]');
+    const ringSpinner = overlay.querySelector('[data-marquee-spinner="ring"]');
+    const originEl = document.getElementById("edge-marquee-origin");
+
+    const INTERACTIVE_SELECTOR = "a, button, input, textarea, select, label, [role='tab'], [role='button']";
+    const CARD_SELECTOR =
+      ".sidebar, .about-card, .metric-card, .news-card, .paper-box, .timeline-item, .honors-card, .ack-card, .contact-card";
+
+    let activeAngle = 0;
+    let marqueeTl = null;
+    let originTween = null;
+
+    function computeClickAngle(clientX, clientY) {
+      const cx = window.innerWidth * 0.5;
+      const cy = window.innerHeight * 0.5;
+      // Align conic gradient's bright amber-cobalt highlight toward the clicked edge
+      return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI + 90;
+    }
+
+    function triggerViewportMarquee(clientX, clientY, intensity = 1) {
+      const gsap = window.gsap;
+      const reduced = prefersReducedMotion();
+
+      if (originEl) {
+        originEl.style.left = `${clientX}px`;
+        originEl.style.top = `${clientY}px`;
+      }
+
+      if (!gsap || reduced) {
+        overlay.style.visibility = "visible";
+        overlay.style.opacity = String(0.85 * intensity);
+        window.clearTimeout(overlay._fadeTimer);
+        overlay._fadeTimer = window.setTimeout(() => {
+          overlay.style.opacity = "0";
+          overlay.style.visibility = "hidden";
+        }, 900);
+        return;
+      }
+
+      if (marqueeTl) marqueeTl.kill();
+      if (originTween) originTween.kill();
+
+      const startAngle = computeClickAngle(clientX, clientY);
+      activeAngle = startAngle;
+
+      gsap.set(overlay, { autoAlpha: 0 });
+      if (bloomSpinner) gsap.set(bloomSpinner, { rotation: startAngle });
+      if (ringSpinner) gsap.set(ringSpinner, { rotation: startAngle - 18 });
+
+      // Origin liquid light ripple burst from exact click coordinates
+      if (originEl) {
+        originTween = gsap.fromTo(
+          originEl,
+          { scale: 0.22, autoAlpha: 0.95 * intensity },
+          {
+            scale: 1.55,
+            autoAlpha: 0,
+            duration: 0.78,
+            ease: "power2.out",
+            overwrite: "auto"
+          }
+        );
+      }
+
+      // Main iOS liquid marquee perimeter sweep + smooth glow pulse + fade out
+      marqueeTl = gsap.timeline();
+      marqueeTl
+        .to(
+          overlay,
+          {
+            autoAlpha: intensity,
+            duration: 0.24,
+            ease: "power2.out"
+          },
+          0
+        )
+        .to(
+          [bloomSpinner, ringSpinner].filter(Boolean),
+          {
+            rotation: "+=540",
+            duration: 2.75,
+            ease: "power1.inOut"
+          },
+          0
+        )
+        .to(
+          overlay,
+          {
+            autoAlpha: 0.78 * intensity,
+            duration: 0.55,
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: 1
+          },
+          0.35
+        )
+        .to(
+          overlay,
+          {
+            autoAlpha: 0,
+            duration: 0.72,
+            ease: "power2.inOut"
+          },
+          2.05
+        );
+    }
+
+    function triggerCardRimMarquee(card) {
+      if (!card || !window.gsap || prefersReducedMotion()) return;
+      const gsap = window.gsap;
+
+      let glowEl = card.querySelector(":scope > .card-edge-glow");
+      if (!glowEl) {
+        glowEl = document.createElement("div");
+        glowEl.className = "card-edge-glow";
+        glowEl.setAttribute("aria-hidden", "true");
+        glowEl.innerHTML = '<div class="card-edge-glow__spinner"></div>';
+        card.appendChild(glowEl);
+      }
+
+      const spinner = glowEl.querySelector(".card-edge-glow__spinner");
+      gsap.killTweensOf([glowEl, spinner]);
+      gsap.set(glowEl, { opacity: 0 });
+      gsap.set(spinner, { rotation: activeAngle });
+
+      const tl = gsap.timeline();
+      tl.to(glowEl, { opacity: 1, duration: 0.2, ease: "power2.out" }, 0)
+        .to(spinner, { rotation: "+=420", duration: 1.85, ease: "power1.inOut" }, 0)
+        .to(glowEl, { opacity: 0, duration: 0.55, ease: "power2.in" }, 1.3);
+    }
+
+    document.addEventListener("pointerdown", (event) => {
+      // Only primary click / touch
+      if (event.button !== undefined && event.button !== 0) return;
+      // Ignore while lightbox preview is open
+      const lightbox = document.getElementById("lightbox");
+      if (lightbox && !lightbox.hidden) return;
+
+      const target = event.target;
+      if (!target || !target.closest) return;
+      // Never hijack interactive controls
+      if (target.closest(INTERACTIVE_SELECTOR)) return;
+
+      const x = event.clientX;
+      const y = event.clientY;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const edgeMargin = vw <= 767 ? 46 : 88;
+
+      const nearViewportEdge =
+        x <= edgeMargin ||
+        x >= vw - edgeMargin ||
+        y <= edgeMargin ||
+        y >= vh - edgeMargin;
+
+      const card = target.closest(CARD_SELECTOR);
+
+      if (!card) {
+        // Clicked anywhere on viewport edge or ambient mist canvas outside cards
+        triggerViewportMarquee(x, y, 1);
+        return;
+      }
+
+      // Check if user clicked along the rim of a card
+      const rect = card.getBoundingClientRect();
+      const cardEdgeBand = 28;
+      const nearCardEdge =
+        x - rect.left <= cardEdgeBand ||
+        rect.right - x <= cardEdgeBand ||
+        y - rect.top <= cardEdgeBand ||
+        rect.bottom - y <= cardEdgeBand;
+
+      if (nearViewportEdge) {
+        triggerViewportMarquee(x, y, 1);
+        if (nearCardEdge) triggerCardRimMarquee(card);
+      } else if (nearCardEdge) {
+        triggerCardRimMarquee(card);
+        triggerViewportMarquee(x, y, 0.72);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Render All + Initialize
      ------------------------------------------------------------------------ */
   function renderAll() {
@@ -1226,5 +1415,6 @@
   bindLightboxKeyboard();
   renderAll();
   setupScrollSpy();
+  setupEdgeMarqueeGlow();
   window.addEventListener("load", refreshScrollTriggers);
 })();
