@@ -103,48 +103,6 @@
   }
 
   /* ------------------------------------------------------------------------
-     Dynamic Academic Highlights (100% Derived from SITE_DATA, Zero Hardcoding)
-     ------------------------------------------------------------------------ */
-  function computeAcademicMetrics() {
-    const pubs = (data.publications && data.publications.items) || [];
-    const ccfACount = pubs.filter((p) =>
-      listOf(p.notes).some((n) => /CCF-A/i.test(String(n)))
-    ).length;
-    const awardCount = pubs.filter((p) =>
-      listOf(p.notes).some((n) => /paper-award|Award|Finalist/i.test(String(n)))
-    ).length;
-    const honorsCount = listOf(data.honorsSkills && data.honorsSkills.honors).length;
-    const focusCount = listOf(data.about && data.about.interests).length;
-
-    return [
-      {
-        value: pubs.length,
-        label: "Publications",
-        sub: "SC · ICDE · ICCD",
-        amber: false
-      },
-      {
-        value: ccfACount,
-        label: "CCF-A Papers",
-        sub: "SC 2026 & ICDE 2025",
-        amber: false
-      },
-      {
-        value: honorsCount,
-        label: "Honors & Awards",
-        sub: awardCount ? "Incl. SC'26 Finalist" : "National & Competition",
-        amber: true
-      },
-      {
-        value: focusCount,
-        label: "Research Pillars",
-        sub: "HPC · AI · ANNS · Embodied",
-        amber: false
-      }
-    ];
-  }
-
-  /* ------------------------------------------------------------------------
      1. Masthead Navigation
      ------------------------------------------------------------------------ */
   function renderMasthead() {
@@ -214,7 +172,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. About Me + Dynamic Academic Highlights
+     3. About Me
      ------------------------------------------------------------------------ */
   function renderAbout() {
     const el = document.getElementById("about-me");
@@ -230,18 +188,6 @@
       ? `<p class="about-closing">${t(data.about.closingNote)}</p>`
       : "";
 
-    const metricsHtml = computeAcademicMetrics()
-      .map(
-        (m, idx) => `
-        <div class="metric-card${m.amber ? " metric-card--amber" : ""}">
-          <span class="card-accent-line" aria-hidden="true"></span>
-          <div class="metric-card__value" data-metric-idx="${idx}" data-count-end="${m.value}">${m.value}</div>
-          <div class="metric-card__label">${escapeHtml(m.label)}</div>
-          <div class="metric-card__sub">${escapeHtml(m.sub)}</div>
-        </div>`
-      )
-      .join("");
-
     el.innerHTML = `
       ${renderSectionHeading(data.about.emoji, t(data.about.heading))}
       <div class="about-card">
@@ -252,7 +198,6 @@
           ${closing}
         </div>
       </div>
-      <div class="metrics-grid">${metricsHtml}</div>
     `;
   }
 
@@ -1043,54 +988,7 @@
 
       if (!ScrollTrigger) return;
 
-      // 3. Dynamic Academic Metrics: top accent draw + slide-in + fast count-up (< 2.0s) + hover glide
-      const metricCards = gsap.utils.toArray("#about-me .metric-card");
-      metricCards.forEach((card, idx) => {
-        const line = card.querySelector(".card-accent-line");
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: "#about-me .metrics-grid",
-            start: "clamp(top 92%)",
-            toggleActions: "play none none none"
-          }
-        });
-        if (line) tl.from(line, { scaleX: 0, duration: 0.48, ease: "power2.out" }, idx * 0.07);
-        tl.from(card, { y: 22, autoAlpha: 0, duration: 0.5, ease: "power3.out" }, idx * 0.07);
-        bindCardHoverGlide(card, 1.024, -4);
-      });
-
-      const metricVals = gsap.utils.toArray("#about-me .metric-card__value[data-count-end]");
-      let metricsCounted = false;
-      if (metricVals.length) {
-        ScrollTrigger.create({
-          trigger: "#about-me .metrics-grid",
-          start: "clamp(top 92%)",
-          onEnter: () => {
-            if (metricsCounted) return;
-            metricsCounted = true;
-            metricVals.forEach((el, idx) => {
-              const endVal = parseInt(el.dataset.countEnd, 10);
-              if (!Number.isFinite(endVal)) return;
-              const counter = { val: 0 };
-              el.textContent = "0";
-              gsap.to(counter, {
-                val: endVal,
-                duration: 1.5,
-                delay: idx * 0.08,
-                ease: "power3.out",
-                onUpdate: () => {
-                  el.textContent = String(Math.round(counter.val));
-                },
-                onComplete: () => {
-                  el.textContent = String(endVal);
-                }
-              });
-            });
-          }
-        });
-      }
-
-      // 4. Section headings subtle slide-in
+      // 3. Section headings subtle slide-in
       gsap.utils.toArray(".main-content .content-section:not(#about-me) .section-heading").forEach((heading) => {
         gsap.from(heading, {
           x: -16,
@@ -1218,7 +1116,7 @@
 
     const INTERACTIVE_SELECTOR = "a, button, input, textarea, select, label, [role='tab'], [role='button']";
     const CARD_SELECTOR =
-      ".sidebar, .about-card, .metric-card, .news-card, .paper-box, .timeline-item, .honors-card, .ack-card, .contact-card";
+      ".sidebar, .about-card, .news-card, .paper-box, .timeline-item, .honors-card, .ack-card, .contact-card";
 
     let activeAngle = 0;
     let marqueeTl = null;
