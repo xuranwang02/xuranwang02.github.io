@@ -1,20 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Xuran Wang — Academic Homepage</title>
   <meta name="description" content="Academic homepage of Xuran Wang, Master's student at the Institute of Software, Chinese Academy of Sciences (ISCAS)." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231D5BFF'/%3E%3Ccircle cx='50' cy='14' r='6' fill='%23F59E0B'/%3E%3Ctext x='48%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Helvetica,Arial,sans-serif' font-size='28' font-weight='bold' fill='%23ffffff'%3EW%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/css/main.css?v=9" />
+  <link rel="stylesheet" href="assets/css/main.css?v=10" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <!-- Ambient 60-30-10 Morning Mist Backdrop -->
-  <div class="ambient-backdrop" aria-hidden="true"></div>
+  <!-- Procedural SVG Optical Rim-Lens Filters (44px Rim + ±15% RGB Chromatic Dispersion) -->
+  <svg id="liquid-glass-svg-defs" class="svg-defs-hidden" width="0" height="0" aria-hidden="true" focusable="false"></svg>
 
-  <!-- Sticky Top Navigation + Reading Progress Bar -->
+  <!-- Flowing 60 Morning Mist / 30 Bright Cobalt / 10 Amber Fluid Silk Backdrop for Liquid Glass Refraction -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <svg class="backdrop-ribbons" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="ribbon-cobalt" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.46" />
+          <stop offset="48%" stop-color="#1d5bff" stop-opacity="0.42" />
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.34" />
+        </linearGradient>
+        <linearGradient id="ribbon-amber" x1="10%" y1="0%" x2="90%" y2="100%">
+          <stop offset="0%" stop-color="#fde68a" stop-opacity="0.58" />
+          <stop offset="52%" stop-color="#f59e0b" stop-opacity="0.3" />
+          <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.22" />
+        </linearGradient>
+        <linearGradient id="ribbon-deep" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#1d5bff" stop-opacity="0.36" />
+          <stop offset="55%" stop-color="#6366f1" stop-opacity="0.24" />
+          <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.28" />
+        </linearGradient>
+        <filter id="ribbon-soft" x="-15%" y="-15%" width="130%" height="130%">
+          <feGaussianBlur stdDeviation="24" />
+        </filter>
+      </defs>
+      <path class="silk-wave silk-wave--a" d="M-120,260 C260,80 560,440 960,240 C1280,80 1480,260 1740,140 L1740,460 C1420,560 1160,360 820,520 C440,700 180,480 -120,620 Z" fill="url(#ribbon-cobalt)" filter="url(#ribbon-soft)" />
+      <path class="silk-wave silk-wave--b" d="M-80,100 C320,-40 620,240 1040,110 C1340,20 1520,160 1720,70 L1720,260 C1440,360 1120,170 760,310 C420,440 180,240 -80,340 Z" fill="url(#ribbon-amber)" filter="url(#ribbon-soft)" />
+      <path class="silk-wave silk-wave--c" d="M-120,720 C240,560 580,880 980,660 C1300,480 1500,660 1740,540 L1740,980 L-120,980 Z" fill="url(#ribbon-deep)" filter="url(#ribbon-soft)" />
+      <!-- Crisp luminous silk specular arcs that bend visibly along the 44px Liquid Glass card rims -->
+      <path class="silk-crest silk-crest--1" d="M-80,540 C260,650 560,390 960,490 C1280,570 1480,350 1720,220" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="3.2" />
+      <path class="silk-crest silk-crest--2" d="M-60,210 C340,350 680,140 1080,280 C1340,370 1520,250 1720,160" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="2.4" />
+      <path class="silk-crest silk-crest--3" d="M-80,810 C320,660 720,860 1140,680 C1400,570 1560,640 1740,560" fill="none" stroke="rgba(254,243,199,0.5)" stroke-width="2.2" />
+    </svg>
+  </div>
+
+  <!-- Sticky Top Liquid Glass Navigation + Reading Progress Bar -->
   <header class="masthead" role="banner">
     <div class="masthead__inner">
       <a class="masthead__brand" href="#top" id="site-brand">
@@ -24,7 +57,12 @@
       <nav class="masthead__nav" aria-label="Primary navigation">
         <ul class="nav-list" id="nav-list"></ul>
       </nav>
-      <a class="masthead__cta" href="#contact">Contact</a>
+      <div class="masthead__actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark glass theme" title="Toggle Light / Dark Liquid Glass">
+          <span class="theme-toggle__icon" id="theme-toggle-icon" aria-hidden="true"></span>
+        </button>
+        <a class="masthead__cta" href="#contact">Contact</a>
+      </div>
     </div>
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   </header>
@@ -45,7 +83,7 @@
     </main>
   </div>
 
-  <!-- Minimal Academic Footer -->
+  <!-- Minimal Liquid Glass Footer -->
   <footer class="site-footer" id="site-footer" role="contentinfo"></footer>
 
   <!-- Physical Shockwave Canvas (4 Concentric Rings + 8% RGB Dispersion + Optical Lens Ring) -->
@@ -72,6 +110,6 @@
   <script src="assets/js/vendor/gsap.min.js"></script>
   <script src="assets/js/vendor/ScrollTrigger.min.js"></script>
   <script src="assets/js/site-data.js?v=12"></script>
-  <script src="assets/js/app.js?v=8"></script>
+  <script src="assets/js/app.js?v=9"></script>
 </body>
 </html>
