@@ -38,20 +38,15 @@
      TRUE LIQUID GLASS MATERIAL TOKENS (Light Mode)
      Layer 01 Shadow + 02 Blur/Light + 03 Rim Lens + 04 Tint + 05 Rim Light + 06 Ink
      ======================================================================== */
-  /* 04 Tint: airy translucent white wash, letting background silk hues shine through */
-  --glass-tint: rgb(255 255 255 / 0.38);
-  --glass-tint-nav: rgb(255 255 255 / 0.28);
-  --glass-tint-sub: rgb(255 255 255 / 0.26);
-  --glass-tint-pill: rgb(255 255 255 / 0.34);
+  /* 04 Tint: crisp luminous white wash (never muddy or gray on any browser/mobile) */
+  --glass-tint: rgb(255 255 255 / 0.46);
+  --glass-tint-nav: rgb(255 255 255 / 0.36);
+  --glass-tint-sub: rgb(255 255 255 / 0.38);
+  --glass-tint-pill: rgb(255 255 255 / 0.48);
 
-  /* 02 Blur & Light: low 2.5px blur + vivid 180% saturation + 1.06 brightness */
-  --glass-blur: blur(2.6px) saturate(180%) brightness(1.06);
-  --glass-blur-nav: blur(6px) saturate(180%) brightness(1.06);
-
-  /* 03 Rim Lens: activated once procedural SVG displacement map finishes decoding */
-  --glass-lens-card: none;
-  --glass-lens-sidebar: none;
-  --glass-lens-pill: none;
+  /* 02 Blur & Light: low-blur high-clarity liquid optics */
+  --glass-blur: blur(5px) saturate(185%) brightness(1.07);
+  --glass-blur-nav: blur(10px) saturate(185%) brightness(1.06);
 
   /* 01 Shadow + 05 Rim Light (asymmetric top-left #fff + bottom-right 55% specular) */
   --glass-edge:
@@ -122,14 +117,14 @@
   --amber-soft-tint: rgba(251, 191, 36, 0.22);
   --amber-border: rgba(251, 191, 36, 0.36);
 
-  /* Dark Liquid Glass Material Parameters (matching video Dark spec) */
-  --glass-tint: rgb(18 22 32 / 0.42);
-  --glass-tint-nav: rgb(14 18 28 / 0.46);
-  --glass-tint-sub: rgb(255 255 255 / 0.06);
-  --glass-tint-pill: rgb(255 255 255 / 0.1);
+  /* Dark Liquid Glass Material Parameters (deep luminous cobalt-navy, never flat gray) */
+  --glass-tint: rgb(14 24 46 / 0.52);
+  --glass-tint-nav: rgb(11 20 40 / 0.56);
+  --glass-tint-sub: rgb(255 255 255 / 0.08);
+  --glass-tint-pill: rgb(255 255 255 / 0.12);
 
-  --glass-blur: blur(2.6px) saturate(160%) brightness(0.84);
-  --glass-blur-nav: blur(8px) saturate(160%) brightness(0.84);
+  --glass-blur: blur(8px) saturate(170%) brightness(0.92);
+  --glass-blur-nav: blur(12px) saturate(170%) brightness(0.9);
 
   --glass-edge:
     0 0 0 0.5px rgb(255 255 255 / 0.12),
@@ -250,8 +245,8 @@ body {
   position: relative;
   background-color: var(--glass-tint);
   background-image: var(--glass-glare);
-  backdrop-filter: var(--glass-blur) var(--glass-lens-card);
-  -webkit-backdrop-filter: var(--glass-blur) var(--glass-lens-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge);
   color: var(--glass-ink);
   border: 1px solid rgba(255, 255, 255, 0.34);
@@ -541,6 +536,10 @@ img {
   will-change: transform, opacity;
 }
 
+/* ==========================================================================
+   Universal Crystal-Clear Liquid Glass Rim & Backdrop Layer (Zero Gray Cast)
+   ========================================================================== */
+.sidebar::before,
 .about-card::before,
 .news-card::before,
 .paper-box::before,
@@ -558,30 +557,15 @@ img {
   -webkit-backdrop-filter: var(--glass-blur);
 }
 
-html.glass-lens-ready .about-card::before,
-html.glass-lens-ready .news-card::before,
-html.glass-lens-ready .paper-box::before,
-html.glass-lens-ready .timeline-item::before,
-html.glass-lens-ready .honors-card::before,
-html.glass-lens-ready .ack-card::before,
-html.glass-lens-ready .contact-card::before {
-  backdrop-filter: var(--glass-blur) url(#liquid-lens-card);
-  -webkit-backdrop-filter: var(--glass-blur) url(#liquid-lens-card);
-}
-
-.sidebar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  z-index: -1;
-  pointer-events: none;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-}
-
-/* Crisp prismatic bevel highlight on sticky sidebar matching card rim dispersion */
-.sidebar::after {
+/* Crisp prismatic bevel highlight across every Liquid Glass card */
+.sidebar::after,
+.about-card::after,
+.news-card::after,
+.paper-box::after,
+.timeline-item::after,
+.honors-card::after,
+.ack-card::after,
+.contact-card::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -591,10 +575,10 @@ html.glass-lens-ready .contact-card::before {
   z-index: 0;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(147, 197, 253, 0.42) 38%,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(147, 197, 253, 0.44) 36%,
     rgba(253, 224, 156, 0.36) 72%,
-    rgba(255, 255, 255, 0.62) 100%
+    rgba(255, 255, 255, 0.66) 100%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -604,6 +588,23 @@ html.glass-lens-ready .contact-card::before {
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   mask-composite: exclude;
+}
+
+[data-theme="dark"] .sidebar::after,
+[data-theme="dark"] .about-card::after,
+[data-theme="dark"] .news-card::after,
+[data-theme="dark"] .paper-box::after,
+[data-theme="dark"] .timeline-item::after,
+[data-theme="dark"] .honors-card::after,
+[data-theme="dark"] .ack-card::after,
+[data-theme="dark"] .contact-card::after {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(96, 165, 250, 0.28) 40%,
+    rgba(251, 191, 36, 0.22) 74%,
+    rgba(255, 255, 255, 0.2) 100%
+  );
 }
 
 /* Guarantee foreground content always paints strictly above the glass refraction layer */

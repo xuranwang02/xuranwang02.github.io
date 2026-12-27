@@ -48,144 +48,6 @@
   }
 
   /* ------------------------------------------------------------------------
-     Procedural SVG Rim-Lens Displacement Filter Generator
-     Exact 6-Layer Liquid Glass Formula:
-       offset = 1.1 * rim * (1 - d / rim)^2.6 + 5% toward middle
-       Chromatic Dispersion (±15%): R × 1.15, G × 1.00, B × 0.85
-     ------------------------------------------------------------------------ */
-  function createRimLensDataUrl(width, height, radius, rimPx) {
-    const off = document.createElement("canvas");
-    off.width = width;
-    off.height = height;
-    const c = off.getContext("2d");
-    if (!c) return "";
-
-    const img = c.createImageData(width, height);
-    const buf = img.data;
-    const hw = width * 0.5;
-    const hh = height * 0.5;
-    const bx = Math.max(1, hw - radius);
-    const by = Math.max(1, hh - radius);
-    const maxOffset = Math.max(1, 1.1 * rimPx);
-
-    for (let y = 0; y < height; y++) {
-      const py = y + 0.5 - hh;
-      for (let x = 0; x < width; x++) {
-        const px = x + 0.5 - hw;
-
-        // Signed distance to rounded rectangle (negative inside, 0 at edge)
-        const qx = Math.abs(px) - bx;
-        const qy = Math.abs(py) - by;
-        const ox = Math.max(qx, 0);
-        const oy = Math.max(qy, 0);
-        const outside = Math.hypot(ox, oy);
-        const inside = Math.min(Math.max(qx, qy), 0);
-        const sdf = outside + inside - radius;
-        const d = Math.max(0, -sdf);
-
-        // Inward normal direction toward the interior of the rounded rect
-        let nx = 0;
-        let ny = 0;
-        if (qx > 0 && qy > 0) {
-          const len = Math.hypot(qx, qy) || 1;
-          nx = -(Math.sign(px) * qx) / len;
-          ny = -(Math.sign(py) * qy) / len;
-        } else if (qx > qy) {
-          nx = -Math.sign(px);
-        } else {
-          ny = -Math.sign(py);
-        }
-
-        // Exact bevel refraction curve: 1.1 * rim * (1 - d / rim)^2.6
-        let dispX = 0;
-        let dispY = 0;
-        if (d < rimPx) {
-          const edgeRatio = 1 - d / rimPx;
-          const mag = 1.1 * rimPx * Math.pow(edgeRatio, 2.6);
-          dispX += nx * mag;
-          dispY += ny * mag;
-        }
-
-        // Gentle 5% center magnification toward middle
-        dispX += -px * 0.05;
-        dispY += -py * 0.05;
-
-        const r = Math.max(0, Math.min(255, Math.round(128 + (dispX / maxOffset) * 127)));
-        const g = Math.max(0, Math.min(255, Math.round(128 + (dispY / maxOffset) * 127)));
-        const idx = (y * width + x) * 4;
-        buf[idx] = r;
-        buf[idx + 1] = g;
-        buf[idx + 2] = 128;
-        buf[idx + 3] = 255;
-      }
-    }
-
-    c.putImageData(img, 0, 0);
-    return off.toDataURL("image/png");
-  }
-
-  function buildLiquidGlassFilterMarkup(id, mapUrl, baseScale) {
-    const scaleR = (baseScale * 1.15).toFixed(2); // Red +15%
-    const scaleG = baseScale.toFixed(2);          // Green 0%
-    const scaleB = (baseScale * 0.85).toFixed(2); // Blue -15%
-
-    // Preserve Alpha=1 on all three channels and combine via feBlend mode="screen":
-    // screen((R,0,0,1), (0,G,0,1)) = (R,G,0,1); screen((R,G,0,1), (0,0,B,1)) = (R,G,B,1)
-    return `
-      <filter id="${id}" x="0%" y="0%" width="100%" height="100%" filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-        <feImage href="${mapUrl}" x="0%" y="0%" width="100%" height="100%" result="lensMap" preserveAspectRatio="none" />
-
-        <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="${scaleR}" xChannelSelector="R" yChannelSelector="G" result="dispR" />
-        <feColorMatrix in="dispR" type="matrix"
-          values="1 0 0 0 0
-                  0 0 0 0 0
-                  0 0 0 0 0
-                  0 0 0 1 0" result="chanR" />
-
-        <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="${scaleG}" xChannelSelector="R" yChannelSelector="G" result="dispG" />
-        <feColorMatrix in="dispG" type="matrix"
-          values="0 0 0 0 0
-                  0 1 0 0 0
-                  0 0 0 0 0
-                  0 0 0 1 0" result="chanG" />
-
-        <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="${scaleB}" xChannelSelector="R" yChannelSelector="G" result="dispB" />
-        <feColorMatrix in="dispB" type="matrix"
-          values="0 0 0 0 0
-                  0 0 0 0 0
-                  0 0 1 0 0
-                  0 0 0 1 0" result="chanB" />
-
-        <feBlend in="chanR" in2="chanG" mode="screen" result="chanRG" />
-        <feBlend in="chanRG" in2="chanB" mode="screen" result="glassOut" />
-      </filter>
-    `;
-  }
-
-  function buildLiquidGlassLenses() {
-    const svg = document.getElementById("liquid-glass-svg-defs");
-    if (!svg) return;
-
-    const cardMap = createRimLensDataUrl(220, 140, 16, 26);
-    svg.innerHTML = `<defs>
-      ${buildLiquidGlassFilterMarkup("liquid-lens-card", cardMap, 16)}
-    </defs>`;
-
-    // Pre-decode the displacement PNG before activating SVG backdrop-filter so the very first paint is luminous
-    const preloader = new Image();
-    const activate = () => {
-      window.requestAnimationFrame(() => {
-        document.documentElement.classList.add("glass-lens-ready");
-      });
-    };
-    preloader.onload = activate;
-    preloader.src = cardMap;
-    if (typeof preloader.decode === "function") {
-      preloader.decode().then(activate, activate);
-    }
-  }
-
-  /* ------------------------------------------------------------------------
      Light / Dark Liquid Glass Theme Controller
      ------------------------------------------------------------------------ */
   function applyGlassTheme(theme) {
@@ -1207,19 +1069,18 @@
         });
       });
 
-      // 5. News items staggered reveal
-      const newsItems = gsap.utils.toArray("#news .news-item");
-      if (newsItems.length) {
-        gsap.from(newsItems, {
-          y: 16,
+      // 5. News card + items animate together (never leaving an empty glass box visible before items fade in)
+      const newsCard = document.querySelector("#news .news-card");
+      if (newsCard) {
+        gsap.from(newsCard, {
+          y: 18,
           autoAlpha: 0,
-          duration: 0.46,
-          stagger: 0.055,
+          duration: 0.48,
           ease: "power2.out",
           clearProps: "transform,opacity,visibility",
           scrollTrigger: {
-            trigger: "#news .news-card",
-            start: "clamp(top 90%)",
+            trigger: newsCard,
+            start: "clamp(top 98%)",
             toggleActions: "play none none none"
           }
         });
@@ -1761,7 +1622,6 @@
     setupGsapMotion();
   }
 
-  buildLiquidGlassLenses();
   setupThemeToggle();
   bindLightboxKeyboard();
   renderAll();
