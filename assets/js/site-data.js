@@ -77,6 +77,10 @@ window.SITE_DATA = {
     heading: "News",
     items: [
       {
+        date: "Dec 2026",
+        html: 'Released our new preprint <a href="https://arxiv.org/abs/2612.48709" target="_blank" rel="noopener"><em>COAL: Cache Once, Adapt Loops in Looped Diffusion Language Models</em></a> on <strong>arXiv (arXiv:2612.48709)</strong>.'
+      },
+      {
         date: "Sep 2026",
         html: 'Our paper <a href="https://www.iccd-conf.com/2026/fullprogram.html#pp-6A-3" target="_blank" rel="noopener"><em>Flash-TGN: IO-Aware Fused Execution for Temporal Graph Network Training</em></a> was accepted to <strong>ICCD 2026 (CCF-B)</strong>.'
       },
@@ -111,6 +115,39 @@ window.SITE_DATA = {
     emoji: "📝",
     heading: "Selected Research",
     items: [
+      {
+        badge: "arXiv 2026",
+        image: "assets/images/paper-coal.png",
+        imageAlt: "COAL framework overview: carrying states, caching once, and adapting loops in looped diffusion language models",
+        title: "COAL: Cache Once, Adapt Loops in Looped Diffusion Language Models",
+        titleUrl: "https://arxiv.org/abs/2612.48709",
+        authors: [
+          { name: "Qi Lu", note: "*" },
+          { name: "Wenrui Zhu", note: "*" },
+          { name: "Yiran Zhu", note: "*" },
+          { name: "Zilin Li" },
+          { name: "Xuran Wang", isOwner: true },
+          { name: "Chuhan Song" },
+          { name: "Yucheng Zhao" },
+          { name: "Wei Yang" },
+          { name: "Wencheng Ye" },
+          { name: "Yinqiao Lu" },
+          { name: "Xiaopeng Tan" },
+          { name: "David Yuanda Gan" },
+          { name: "Zitao Su" },
+          { name: "Yuhua Jiang", note: "†" }
+        ],
+        notes: [
+          "<em>arXiv preprint arXiv:2612.48709 (cs.CL)</em>, Dec 2026."
+        ],
+        links: [
+          { label: "arXiv", url: "https://arxiv.org/abs/2612.48709" },
+          { label: "PDF", url: "https://arxiv.org/pdf/2612.48709" },
+          { label: "Code", url: "https://github.com/CodeFernVoyager/COAL" }
+        ],
+        abstract:
+          "Looped diffusion language models run a shared block of layers for several loops within each denoising step. Their default decoder restarts the loops at every step and keeps a cache for every loop, although consecutive steps differ by only a few tokens. We find that the remedy of autoregressive looped models, fewer loops reading the deepest cache, fails here: tokens restarted from noise gain much less from that cache than tokens continuing from the previous step, and may even be harmed. We therefore propose COAL (Cache Once, Adapt Loops), a training-free decoder that carries loop states across steps, keeps one cache copy per layer, and adds loops only when the states have not settled, judged by their change or by the surprisal of newly committed tokens. For models converted from autoregressive ones, whose committed tokens encode the next token, COAL instead caches the first two loops without carrying states. A short probe of three model properties configures COAL for a new model. Across the evaluated Basil and ALoDLM settings on mathematical reasoning and code generation, pooled accuracy differences range from -0.9 to +0.5 points; on language modeling with LDLM, per-token loss changes by at most 0.003. COAL reduces sequential layers on both block-wise families and KV storage on all three. Code is available at https://github.com/CodeFernVoyager/COAL."
+      },
       {
         badge: "ICCD 2026",
         image: "assets/images/paper-flashtgn.png",
