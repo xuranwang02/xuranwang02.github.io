@@ -376,6 +376,20 @@ window.SITE_DATA = {
         url: "https://www.linkedin.com/in/haolin-jiang-ba2062303",
         affiliation: "Ph.D. Student in Computer Engineering · Rutgers University–New Brunswick",
         text: "Working on TeMatch marked my very first foray into academic research, and Haolin was the one who patiently walked me through the experimental framework from the ground up. His steady guidance and willingness to answer every question gave me the confidence and practical grounding to take my first steps as a researcher."
+      },
+      {
+        id: "qi-lu",
+        name: "Qi Lu",
+        url: "",
+        affiliation: "Senior Undergraduate · Huazhong University of Science and Technology (HUST) | Incoming Student · MMLab, CUHK (Sep 2027)",
+        text: "Both a wonderful mentor and a dear friend, Qi brings a rare, genuine purity of heart to research. He pairs original, creative thinking with extraordinary hands-on execution and a tireless work ethic. Kind and patient, he has an uncanny ability to see straight to the essence of a problem and articulate it in a single incisive insight. Together with Yiran, we are continuing our ongoing collaborations, and I truly look forward to the successes ahead."
+      },
+      {
+        id: "yuhua-jiang",
+        name: "Yuhua Jiang",
+        url: "",
+        affiliation: "Ph.D. Student · Tsinghua University",
+        text: "Quick in thought yet warm, gracious, and patient in manner, Yuhua brings a refreshing ease to every conversation alongside remarkable composure under pressure. He holds a rare blend of youthful sincerity and seasoned perspective. Life carries both its polished ideals and its rough realities, and leaning too far toward either makes it hard to adapt well; Yuhua walks a centered, balanced path—truly keeping his feet on the ground while looking up at the stars, always reasoning from real-world constraints to find the best solution. I am continuing to collaborate closely with him and look forward to the successes ahead."
       }
     ]
   },
